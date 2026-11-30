@@ -190,22 +190,28 @@ object TimelineTab : Tab {
         val topAppBarState = rememberTopAppBarState()
         val topAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topAppBarState)
 
-        // Opening an article can update recentlyReadItemIds. Those IDs only keep read articles
-        // visible; they do not represent a filter change and must not reset the list to the top.
-        LaunchedEffect(state.filters.positionResetKey()) {
+        // Keep a separate scroll position for each timeline filter. Opening an article may
+        // refresh Paging (and remove a newly read item from “Last 24 hours”), but returning
+        // should restore the list instead of starting from the top. A real filter change still
+        // starts that filtered list at the top.
+        val positionResetKey = state.filters.positionResetKey()
+        var activePositionResetKey by remember { mutableStateOf(positionResetKey) }
+        LaunchedEffect(positionResetKey, items.loadState.refresh) {
             val filters = state.filters
-            if (!filters.isDefaultTimelinePositionScope()) {
-                lazyListState.scrollToItem(0)
+            val filterChanged = activePositionResetKey != positionResetKey
+            if (filterChanged) {
+                activePositionResetKey = positionResetKey
+                if (!filters.isDefaultTimelinePositionScope()) {
+                    TimelineScrollPosition(context, filters).clear()
+                    lazyListState.scrollToItem(0)
+                }
             }
-        }
 
-        LaunchedEffect(state.filters, items.loadState.refresh) {
-            val filters = state.filters
-            if (!filters.isDefaultTimelinePositionScope() ||
-                items.loadState.refresh !is LoadState.NotLoading || items.itemCount == 0
-            ) return@LaunchedEffect
+            if (items.loadState.refresh !is LoadState.NotLoading || items.itemCount == 0) {
+                return@LaunchedEffect
+            }
 
-            val positionStore = TimelineScrollPosition(context, filters.accountId)
+            val positionStore = TimelineScrollPosition(context, filters)
             val savedPosition = positionStore.read()
             lazyListState.scrollToItem(
                 items.findLoadedIndex(savedPosition.itemId) ?: savedPosition.itemIndex,
@@ -331,14 +337,16 @@ object TimelineTab : Tab {
                 val filters = state.filters
                 if (filters.isDefaultTimelinePositionScope()) {
                     if (items.loadState.refresh !is LoadState.NotLoading) return@LaunchedEffect
-                    val savedPosition = TimelineScrollPosition(context, filters.accountId).read()
+                    val savedPosition = TimelineScrollPosition(context, filters).read()
                     lazyListState.scrollToItem(
                         items.findLoadedIndex(savedPosition.itemId) ?: savedPosition.itemIndex,
                         savedPosition.itemOffset
                     )
-                } else {
-                    lazyListState.scrollToItem(0)
                 }
+                // A refreshed Paging flow is not a request to reset filtered lists. In
+                // particular, opening an item in “Last 24 hours” can trigger a refresh when
+                // that item becomes read; scrolling to zero here loses the user's place.
+                // Actual filter changes already reset the list in positionResetKey().
                 screenModel.resetScrollToTop()
                 topAppBarState.contentOffset = 0f
             }

@@ -1,3 +1,10 @@
+# v2.2.50
+
+## Fixes
+
+- Preserve the scroll position of filtered timelines, including the Last 24 hours list, when opening an article and returning from it.
+- Keep filtered timeline positions separate so changing filters starts at the correct list position.
+
 # v2.2.49
 
 ## Fixes

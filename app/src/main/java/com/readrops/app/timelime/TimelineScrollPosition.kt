@@ -5,12 +5,23 @@ import com.readrops.db.filters.MainFilter
 import com.readrops.db.filters.QueryFilters
 import com.readrops.db.filters.SubFilter
 
-/** Keeps the default timeline position across app restarts, separately for each account. */
-internal class TimelineScrollPosition(context: Context, accountId: Int) {
+/** Keeps timeline positions across navigation and app restarts, separately by account and filter. */
+internal class TimelineScrollPosition(context: Context, accountId: Int, scopeKey: String = DEFAULT_SCOPE) {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-    private val indexKey = "account_${accountId}_index"
-    private val offsetKey = "account_${accountId}_offset"
-    private val itemIdKey = "account_${accountId}_item_id"
+    private val prefix = if (scopeKey == DEFAULT_SCOPE) {
+        "account_${accountId}"
+    } else {
+        "account_${accountId}_scope_${scopeKey}"
+    }
+    private val indexKey = "${prefix}_index"
+    private val offsetKey = "${prefix}_offset"
+    private val itemIdKey = "${prefix}_item_id"
+
+    constructor(context: Context, filters: QueryFilters) : this(
+        context,
+        filters.accountId,
+        filters.positionStorageKey()
+    )
 
     fun read(): Position = Position(
         itemIndex = preferences.getInt(indexKey, 0).coerceAtLeast(0),
@@ -26,10 +37,19 @@ internal class TimelineScrollPosition(context: Context, accountId: Int) {
             .apply()
     }
 
+    fun clear() {
+        preferences.edit()
+            .remove(indexKey)
+            .remove(offsetKey)
+            .remove(itemIdKey)
+            .apply()
+    }
+
     data class Position(val itemIndex: Int, val itemOffset: Int, val itemId: Int? = null)
 
     private companion object {
         const val PREFERENCES_NAME = "timeline_scroll_positions"
+        const val DEFAULT_SCOPE = "default"
     }
 }
 
@@ -48,3 +68,26 @@ internal fun QueryFilters.isDefaultTimelinePositionScope(): Boolean =
 
 /** Recently opened item IDs keep read articles visible without changing the active list filter. */
 internal fun QueryFilters.positionResetKey(): QueryFilters = copy(recentlyReadItemIds = emptyList())
+
+/** Stable per-filter key for retaining a list position across article navigation and refreshes. */
+internal fun QueryFilters.positionStorageKey(): String {
+    if (isDefaultTimelinePositionScope()) return "default"
+
+    val scope = copy(recentlyReadItemIds = emptyList()).let {
+        listOf(
+            it.mainFilter.name,
+            it.subFilter.name,
+            it.feedId,
+            it.folderId,
+            it.tagId,
+            it.orderField.name,
+            it.orderType.name,
+            it.showReadItems,
+            it.recentlyReadOnly,
+            it.searchQuery
+        ).joinToString("|")
+    }
+    val digest = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(scope.toByteArray(Charsets.UTF_8))
+    return digest.joinToString("") { byte -> "%02x".format(byte) }
+}

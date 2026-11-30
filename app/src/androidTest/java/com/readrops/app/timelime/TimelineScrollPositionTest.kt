@@ -53,6 +53,20 @@ class TimelineScrollPositionTest {
     }
 
     @Test
+    fun positionStorageScopeIsStableForRecentlyReadUpdatesAndDistinctBetweenFiltersTest() {
+        val last24Hours = QueryFilters(accountId = 7, mainFilter = MainFilter.NEW)
+
+        assertEquals(
+            last24Hours.positionStorageKey(),
+            last24Hours.copy(recentlyReadItemIds = listOf(12, 34)).positionStorageKey()
+        )
+        assertNotEquals(
+            last24Hours.positionStorageKey(),
+            QueryFilters(accountId = 7).positionStorageKey()
+        )
+    }
+
+    @Test
     fun timelinePositionSurvivesRecreationAndIsScopedToAccountTest() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.deleteSharedPreferences("timeline_scroll_positions")
@@ -68,6 +82,29 @@ class TimelineScrollPositionTest {
             assertEquals(
                 TimelineScrollPosition.Position(itemIndex = 0, itemOffset = 0),
                 TimelineScrollPosition(context, accountId = 8).read()
+            )
+        } finally {
+            context.deleteSharedPreferences("timeline_scroll_positions")
+        }
+    }
+
+    @Test
+    fun filteredTimelinePositionSurvivesRecreationAndIsScopedToFilterTest() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.deleteSharedPreferences("timeline_scroll_positions")
+        val last24Hours = QueryFilters(accountId = 7, mainFilter = MainFilter.NEW)
+
+        try {
+            TimelineScrollPosition(context, last24Hours)
+                .write(itemIndex = 8, itemOffset = 31, itemId = 456)
+
+            assertEquals(
+                TimelineScrollPosition.Position(itemIndex = 8, itemOffset = 31, itemId = 456),
+                TimelineScrollPosition(context, last24Hours).read()
+            )
+            assertEquals(
+                TimelineScrollPosition.Position(itemIndex = 0, itemOffset = 0),
+                TimelineScrollPosition(context, QueryFilters(accountId = 7)).read()
             )
         } finally {
             context.deleteSharedPreferences("timeline_scroll_positions")
