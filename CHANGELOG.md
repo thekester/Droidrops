@@ -1,3 +1,10 @@
+# v2.2.51
+
+## Changes
+
+- Open a detail dialog for each open-source library, with its purpose in Droidrops, upstream description, version, publisher, license, and project website.
+- Search the library list and save a CycloneDX 1.6 SBOM of the bundled dependency inventory.
+
 # v2.2.50
 
 ## Fixes

@@ -169,6 +169,36 @@
     <string name="enable_all">Enable all</string>
     <string name="disable_all">Disable all</string>
     <string name="open_source_libraries">Open source libraries</string>
+    <string name="libraries_purpose_title">What these libraries do</string>
+    <string name="libraries_purpose_description">Tap a library to see what it does in Droidrops, its version, publisher, license, and project website.</string>
+    <string name="library_search">Search libraries</string>
+    <string name="library_details_version">Version</string>
+    <string name="library_details_developer">Publisher</string>
+    <string name="library_details_how_used">How Droidrops uses it</string>
+    <string name="library_details_about">About this project</string>
+    <string name="library_details_license">License</string>
+    <string name="library_details_website">Project website</string>
+    <string name="license_not_specified">No license information provided</string>
+    <string name="library_purpose_compose">Provides UI building blocks used to render Droidrops screens.</string>
+    <string name="library_purpose_storage">Stores feed and article data locally so it remains available on the device.</string>
+    <string name="library_purpose_paging">Loads article and feed lists in smaller pages instead of all at once.</string>
+    <string name="library_purpose_network">Makes HTTP requests to RSS services and their APIs.</string>
+    <string name="library_purpose_images">Loads and displays images from articles.</string>
+    <string name="library_purpose_background">Runs asynchronous work such as feed synchronization without blocking the interface.</string>
+    <string name="library_purpose_navigation">Keeps track of screens and navigation inside the app.</string>
+    <string name="library_purpose_di">Connects app features to the services and repositories they need.</string>
+    <string name="library_purpose_html">Parses web pages so Droidrops can inspect feed links or extract article content.</string>
+    <string name="library_purpose_sync">Provides the DecSync integration for compatible feed services.</string>
+    <string name="library_purpose_json">Reads and writes JSON used by service APIs and app data.</string>
+    <string name="library_purpose_licenses">Collects open-source dependency information for the in-app library and license list.</string>
+    <string name="library_purpose_lifecycle">Connects app screens and background state to Android component lifecycles.</string>
+    <string name="library_purpose_webview">Displays article content in the in-app web reader.</string>
+    <string name="library_purpose_material">Provides Material Design components used in Droidrops screens.</string>
+    <string name="library_purpose_preferences">Stores or displays app settings and user preferences.</string>
+    <string name="library_purpose_generic">This component is used directly or indirectly by Droidrops; its upstream description below gives more detail about its role.</string>
+    <string name="download_sbom">Save software bill of materials (SBOM)</string>
+    <string name="sbom_export_success">SBOM saved.</string>
+    <string name="sbom_export_error">Could not save the SBOM.</string>
     <string name="app_changelog_url" translatable="false">https://github.com/thekester/Droidrops/blob/v%1$s/CHANGELOG.md</string>
     <string name="app_issues_url" translatable="false">https://github.com/thekester/Droidrops/issues</string>
     <string name="privacy_policy_url" translatable="false">https://thekester.github.io/Droidrops/privacy/</string>
