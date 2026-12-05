@@ -36,11 +36,6 @@ import com.readrops.app.timelime.TimelineTab
 import com.readrops.app.util.components.AndroidScreen
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 
 object HomeScreen : AndroidScreen() {
 
@@ -128,24 +123,10 @@ object HomeScreen : AndroidScreen() {
                             }
                         }
                     ) {
-                        // Fade through is the Material motion for switching bottom navigation
-                        // destinations. AnimatedContent briefly keeps both tabs composed during a
-                        // transition, so each tab needs its own saveable-state key.
-                        AnimatedContent(
-                            targetState = tabNavigator.current,
-                            transitionSpec = {
-                                fadeIn(tween(durationMillis = 220, delayMillis = 90))
-                                    .togetherWith(fadeOut(tween(durationMillis = 90)))
-                            },
-                            label = "tab"
-                        ) { tab ->
-                            // Voyager already includes tab.key in the saveable-state key.
-                            // Keep the same suffix as CurrentTab() to avoid composing duplicate
-                            // keys while AnimatedContent transitions are interrupted on exit.
-                            tabNavigator.saveableState(key = "currentTab", tab = tab) {
-                                tab.Content()
-                            }
-                        }
+                        // Use Voyager's canonical tab content renderer. AnimatedContent kept the
+                        // outgoing and incoming tab composed at once; when the activity was
+                        // leaving, this could register the same tab saveable-state key twice.
+                        CurrentTab()
                     }
                 }
             }

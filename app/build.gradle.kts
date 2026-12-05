@@ -44,8 +44,8 @@ android {
     defaultConfig {
         applicationId = "com.droidrops.app"
 
-        versionCode = 72
-        versionName = "2.2.51"
+        versionCode = 73
+        versionName = "2.2.52"
 
         testInstrumentationRunner = "com.readrops.app.ReadropsTestRunner"
     }

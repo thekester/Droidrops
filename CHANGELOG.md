@@ -1,3 +1,9 @@
+# v2.2.52
+
+## Fixes
+
+- Prevent duplicate Voyager tab saveable-state keys when exiting the app by using its canonical current-tab renderer instead of composing both tabs during a custom animation.
+
 # v2.2.51
 
 ## Changes
