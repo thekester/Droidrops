@@ -20,6 +20,7 @@ class ItemWebViewZoomTest {
             val webView = ItemWebView(
                 context = context,
                 onUrlClick = {},
+                onLoadFullArticle = {},
                 onImageClick = { _, _ -> },
                 onImageLongPress = {},
                 onLinkLongPress = {},
