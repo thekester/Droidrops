@@ -8,6 +8,11 @@
     <string name="contact_email_no_app">Aucune application de messagerie n’est disponible sur cet appareil.</string>
     <string name="contact_website">Site Web de Droidrops</string>
     <string name="cleanup_title">Nettoyer le stockage</string>
+    <string name="cleanup_reminder_title">On fait un peu de place ?</string>
+    <string name="cleanup_reminder_message">Les articles gardés sur ce téléphone restent lisibles hors ligne. Vous pouvez choisir ceux à supprimer. Le nettoyage efface uniquement les copies locales, pas les articles conservés sur votre serveur RSS.</string>
+    <string name="cleanup_reminder_open">Vérifier le stockage</string>
+    <string name="cleanup_reminder_later">Plus tard</string>
+    <string name="cleanup_reminder_disable">Désactiver les rappels</string>
     <string name="cleanup_account">Compte actuel : %1$s</string>
     <string name="cleanup_local_only_notice">Cette action supprime uniquement les copies d’articles stockées dans Droidrops sur ce téléphone, afin de libérer de l’espace. Elle ne supprime aucun article du serveur RSS connecté. Les API actuellement utilisées par Droidrops ne permettent pas non plus de supprimer du serveur les articles déjà lus. Les articles non lus peuvent être téléchargés de nouveau lors d’une synchronisation. Les changements de lecture ou de favori en attente de synchronisation sont conservés.</string>
     <string name="cleanup_older_than">Supprimer les articles antérieurs à</string>
@@ -271,6 +276,7 @@
     <string name="feed_check_title_timeout">Le serveur ne répond pas</string>
     <string name="feed_check_title_connection_refused">Serveur injoignable</string>
     <string name="feed_check_title_network_error">Connexion interrompue</string>
+    <string name="feed_check_title_no_network">Vous etes hors ligne</string>
     <string name="feed_check_title_auth_required">Ce flux demande une connexion</string>
     <string name="feed_check_title_credentials_rejected">Identifiant ou mot de passe refusé</string>
     <string name="feed_check_title_forbidden">Accès refusé</string>
@@ -293,6 +299,7 @@
     <string name="feed_check_timeout">Le serveur met trop de temps à répondre. Il est peut-être surchargé ou hors ligne. Réessayez dans quelques minutes.</string>
     <string name="feed_check_connection_refused">Le serveur existe mais refuse la connexion. Le service est peut-être arrêté, ou le port indiqué dans l’adresse est incorrect.</string>
     <string name="feed_check_network_error">La connexion a été interrompue. Vérifiez votre réseau, puis réessayez.</string>
+    <string name="feed_check_no_network">Droidrops ne peut pas verifier cette adresse, car aucune connexion Internet nest disponible. Le serveur reste injoignable : ce resultat ne permet donc pas de savoir si cette adresse ou le serveur fonctionne. Reconnectez votre appareil, puis reessayez.</string>
     <string name="feed_check_auth_required">Ce flux est protégé. Saisissez l’identifiant et le mot de passe fournis par le site, puis vérifiez à nouveau.</string>
     <string name="feed_check_credentials_rejected">Le serveur n’a pas accepté cet identifiant ou ce mot de passe. Vérifiez les majuscules et les espaces en trop.</string>
     <string name="feed_check_unsupported_auth">Ce serveur demande une autre méthode de connexion (%1$s) qu’un identifiant et un mot de passe. S’il s’agit d’un service comme FreshRSS, Nextcloud News ou Miniflux, ajoutez-le plutôt comme compte.</string>
@@ -443,7 +450,7 @@
     <string name="swipe_between_articles">Balayer entre les articles</string>
     <string name="swipe_between_articles_subtitle">Désactivez cette option pour éviter d’ouvrir un autre article en faisant défiler la page.</string>
     <string name="freshrss_delete_folder_question">Voulez-vous supprimer le dossier %1$s ? Tous les flux associés seront déplacés vers le dossier par défaut.</string>
-    <string name="no_network">Aucune connexion internet disponible</string>
+    <string name="no_network">Vous êtes hors ligne. La synchronisation est indisponible pour le moment, mais les articles téléchargés restent lisibles. Reconnectez votre appareil et réessayez.</string>
     <string name="empty_file">Le fichier est vide</string>
     <string name="opml_no_feeds">Aucun flux n’a été trouvé dans ce fichier OPML.</string>
     <string name="color_contrast_too_low">Le contraste avec l\'arrière-plan est trop faible. La couleur par défaut sera utilisée à la place avec ce thème.</string>
@@ -513,4 +520,23 @@
     <string name="full_article_failed">Impossible de charger l\'article complet</string>
     <string name="miniflux_initial_sync_batch_size">Lot d’import initial Miniflux</string>
     <string name="miniflux_initial_sync_batch_size_subtitle">Articles par synchronisation. Les imports volumineux reprennent à la prochaine synchronisation.</string>
+
+    <string name="undo">Annuler</string>
+    <string name="marked_as_read">Marqué comme lu</string>
+    <string name="marked_as_unread">Marqué comme non lu</string>
+    <string name="added_to_favorites">Ajouté aux favoris</string>
+    <string name="removed_from_favorites">Retiré des favoris</string>
+    <string name="sync_completed_no_new_articles">Tout est à jour. Aucun nouvel article.</string>
+    <string name="sync_completed_with_errors">Synchronisation terminée, mais certains flux n’ont pas pu être mis à jour.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Synchronisation terminée. %1$d nouvel article ajouté.</item>
+        <item quantity="other">Synchronisation terminée. %1$d nouveaux articles ajoutés.</item>
+    </plurals>
+    <string name="could_not_load_articles">Impossible de charger les articles. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="could_not_load_feeds">Impossible de charger les flux. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="could_not_load_more_articles">Impossible de charger d’autres articles.</string>
+    <string name="try_again">Réessayer</string>
+    <string name="no_account_can_add_feeds">Aucun compte ne peut ajouter de flux</string>
+    <string name="no_account_can_add_feeds_message">Ajoutez ou sélectionnez un compte compatible avec les abonnements, puis revenez ici.</string>
+    <string name="open_accounts">Ouvrir les comptes</string>
 </resources>

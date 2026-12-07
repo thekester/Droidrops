@@ -358,6 +358,7 @@ class TimelineScreenModel(
             it.copy(
                 isRefreshing = true,
                 hideReadAllFAB = true,
+                syncNewItemsCount = null,
                 currentFeed = "",
                 feedCount = 0,
                 feedMax = 0
@@ -386,6 +387,9 @@ class TimelineScreenModel(
                         workInfo.outputData.getBoolean(SyncWorker.END_SYNC_KEY, false) -> {
                             val errors =
                                 workInfo.outputData.getSerializable(SyncWorker.LOCAL_SYNC_ERRORS_KEY) as ErrorResult?
+                            val newItemsCount = workInfo.outputData
+                                .getInt(SyncWorker.SYNC_NEW_ITEMS_COUNT_KEY, -1)
+                                .takeIf { it >= 0 }
                             workInfo.outputData.clearSerializables()
 
                             _timelineState.update {
@@ -393,6 +397,7 @@ class TimelineScreenModel(
                                     isRefreshing = false,
                                     hideReadAllFAB = false,
                                     scrollToTop = true,
+                                    syncNewItemsCount = newItemsCount,
                                     localSyncErrors = errors?.ifEmpty { null }
                                 )
                             }
@@ -708,6 +713,10 @@ class TimelineScreenModel(
         _timelineState.update { it.copy(syncError = null) }
     }
 
+    fun resetSyncSummary() {
+        _timelineState.update { it.copy(syncNewItemsCount = null) }
+    }
+
     fun updateLastFirstVisibleItemIndex(index: Int) {
         _listIndexState.update { index }
     }
@@ -766,6 +775,7 @@ data class TimelineState(
     val scrollToTop: Boolean = false,
     val localSyncErrors: ErrorResult? = null,
     val syncError: String? = null,
+    val syncNewItemsCount: Int? = null,
     val filters: QueryFilters = QueryFilters(),
     val filterFeedName: String = "",
     val filterTagName: String = "",

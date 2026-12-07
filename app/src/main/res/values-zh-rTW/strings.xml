@@ -167,10 +167,29 @@
     <string name="example_item_title">好消息，各位！</string>
     <string name="example_item_author">令人驚嘆的內容創作者</string>
     <string name="empty_file">檔案是空的</string>
-    <string name="no_network">沒有可用的網路連線</string>
+    <string name="no_network">你目前處於離線狀態，暫時無法同步，但仍可閱讀已下載的文章。請重新連線後再試一次。</string>
     <string name="render_template">查看結果</string>
     <string name="freshrss_delete_folder_question">您確定要將資料夾 %1$s 刪除？ 所有與之連結的 feeds 都會被移動至預設資料夾。</string>
     <string name="not_valid_rss_feed">您提供的 URL 並非可用的 RSS feed</string>
     <string name="delete_folder_question">您確定要將資料夾 %1$s 刪除？ 所有與之連結的 feeds 都會一起被刪除。</string>
     <string name="delete_feed_question">您確定要將 feed %1$s 刪除？</string>
+
+    <string name="undo">復原</string>
+    <string name="marked_as_read">已標記為已讀</string>
+    <string name="marked_as_unread">已標記為未讀</string>
+    <string name="added_to_favorites">已加入最愛</string>
+    <string name="removed_from_favorites">已從最愛移除</string>
+    <string name="sync_completed_no_new_articles">內容已是最新狀態，沒有新文章。</string>
+    <string name="sync_completed_with_errors">同步完成，但部分動態消息來源無法更新。</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">同步完成，新增 %1$d 篇文章。</item>
+        <item quantity="other">同步完成，新增 %1$d 篇文章。</item>
+    </plurals>
+    <string name="could_not_load_articles">無法載入文章。請檢查網路連線後再試一次。</string>
+    <string name="could_not_load_feeds">無法載入動態消息。請檢查網路連線後再試一次。</string>
+    <string name="could_not_load_more_articles">無法載入更多文章。</string>
+    <string name="try_again">重試</string>
+    <string name="no_account_can_add_feeds">沒有可新增訂閱來源的帳戶</string>
+    <string name="no_account_can_add_feeds_message">請新增或切換至支援訂閱來源的帳戶，然後返回此處。</string>
+    <string name="open_accounts">前往帳戶</string>
 </resources>

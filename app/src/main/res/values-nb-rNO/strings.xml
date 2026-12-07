@@ -91,4 +91,26 @@
     <string name="app_licence">Lisensiert GPLv3+</string>
     <string name="external_navigator">Ekstern nettleser</string>
     <string name="opml_import_export">OPML-import/-eksport</string>
+
+    <string name="undo">Angre</string>
+    <string name="marked_as_read">Markert som lest</string>
+    <string name="marked_as_unread">Markert som ulest</string>
+    <string name="added_to_favorites">Lagt til i favoritter</string>
+    <string name="removed_from_favorites">Fjernet fra favoritter</string>
+    <string name="no_network">Du er frakoblet. Synkronisering er ikke tilgjengelig nå, men nedlastede artikler kan fortsatt leses. Koble til igjen og prøv på nytt.</string>
+    <string name="sync_completed_no_new_articles">Alt er oppdatert. Ingen nye artikler.</string>
+    <string name="sync_completed_with_errors">Synkroniseringen er fullført, men noen feeder kunne ikke oppdateres.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Synkroniseringen er fullført. %1$d ny artikkel er lagt til.</item>
+        <item quantity="other">Synkroniseringen er fullført. %1$d nye artikler er lagt til.</item>
+    </plurals>
+    <string name="could_not_load_articles">Kunne ikke laste inn artiklene. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="could_not_load_feeds">Kunne ikke laste inn feedene. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="could_not_load_more_articles">Kunne ikke laste inn flere artikler.</string>
+    <string name="try_again">Prøv igjen</string>
+    <string name="no_account_can_add_feeds">Ingen konto kan legge til feeder</string>
+    <string name="no_account_can_add_feeds_message">Legg til eller velg en konto som støtter feed-abonnementer, og kom tilbake hit.</string>
+    <string name="open_accounts">Gå til kontoer</string>
+    <string name="feed_check_title_no_network">Du er frakoblet</string>
+    <string name="feed_check_no_network">Droidrops kunne ikke kontrollere denne adressen fordi det ikke finnes noen internettforbindelse. Serveren ble ikke kontaktet, sa vi kan ikke vite om adressen eller serveren fungerer. Koble til igjen og prov pa nytt.</string>
 </resources>

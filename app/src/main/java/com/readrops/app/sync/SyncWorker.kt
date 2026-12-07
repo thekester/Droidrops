@@ -106,7 +106,14 @@ class SyncWorker(
             // Keep home-screen widgets in step with the database after both manual and scheduled syncs.
             runCatching { com.readrops.app.widget.LatestArticlesWidget.refreshWidgets(applicationContext) }
 
-            return Result.success(workDataOf(END_SYNC_KEY to true).apply {
+            val output = mutableMapOf<String, Any>(END_SYNC_KEY to true)
+            // Initial imports may enqueue continuation work. Do not tell the user that the
+            // whole sync is complete until all batches have been fetched.
+            if (syncResults.values.none { it.continueSync }) {
+                output[SYNC_NEW_ITEMS_COUNT_KEY] = syncResults.values.sumOf { it.items.size }
+            }
+
+            return Result.success(workDataOf(*output.toList().toTypedArray()).apply {
                 if (errorResult.isNotEmpty() && isManual) {
                     putSerializable(LOCAL_SYNC_ERRORS_KEY, errorResult)
                 }
@@ -267,6 +274,7 @@ class SyncWorker(
         const val FEED_MAX_KEY = "FEED_MAX"
         const val FEED_COUNT_KEY = "FEED_COUNT"
         const val LOCAL_SYNC_ERRORS_KEY = "LOCAL_SYNC_ERRORS"
+        const val SYNC_NEW_ITEMS_COUNT_KEY = "SYNC_NEW_ITEMS_COUNT"
 
         suspend fun startNow(context: Context, data: Data, onUpdate: (WorkInfo) -> Unit) {
             val request = OneTimeWorkRequestBuilder<SyncWorker>()

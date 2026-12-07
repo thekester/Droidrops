@@ -213,11 +213,30 @@
     <string name="disabled">已禁用</string>
     <string name="swipe_to_left_action">向左滑动操作</string>
     <string name="freshrss_delete_folder_question">是否要删除文件夹 %1$s？所有关联的订阅将移至默认文件夹。</string>
-    <string name="no_network">没有可用的网络连接</string>
+    <string name="no_network">你当前处于离线状态，暂时无法同步，但仍可阅读已下载的文章。请恢复网络连接后重试。</string>
     <string name="greader_warning">Google Reader 是非常古老的 API，且缺乏文档。在每个聚合器的实现方式可能不尽相同，因此可能无法很好地运行。\n\n如果遇到任何同步问题，请向 Droidrops GitHub 仓库报告。</string>
     <string name="fever_warning">Fever 是非常古老、有限和过时的 API。它不支持 Feed 和文件夹管理。此外，它的文档也不完善，在每个聚合器的实现方式可能不尽相同，因此可能无法很好地运行。\n\n如果遇到任何同步问题，请向 Droidrops GitHub 仓库报告。</string>
     <string name="remove_author_documentation">当应用于任意变量时，此筛选器将从中移除变量 <tt>author</tt> 的内容</string>
     <string name="localised_quotes">“%s”</string>
     <string name="swipe_to_right_action">向右滑动操作</string>
     <string name="empty_file">文件为空</string>
+
+    <string name="undo">撤销</string>
+    <string name="marked_as_read">已标记为已读</string>
+    <string name="marked_as_unread">已标记为未读</string>
+    <string name="added_to_favorites">已添加到收藏</string>
+    <string name="removed_from_favorites">已从收藏中移除</string>
+    <string name="sync_completed_no_new_articles">内容已是最新，没有新文章。</string>
+    <string name="sync_completed_with_errors">同步已完成，但部分订阅源未能更新。</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">同步完成，新增 %1$d 篇文章。</item>
+        <item quantity="other">同步完成，新增 %1$d 篇文章。</item>
+    </plurals>
+    <string name="could_not_load_articles">无法加载文章。请检查网络连接后重试。</string>
+    <string name="could_not_load_feeds">无法加载订阅源。请检查网络连接后重试。</string>
+    <string name="could_not_load_more_articles">无法加载更多文章。</string>
+    <string name="try_again">重试</string>
+    <string name="no_account_can_add_feeds">没有可添加订阅源的账号</string>
+    <string name="no_account_can_add_feeds_message">请添加或切换到支持订阅源的账号，然后返回此处。</string>
+    <string name="open_accounts">前往账号</string>
 </resources>

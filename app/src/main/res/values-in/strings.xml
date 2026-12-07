@@ -91,4 +91,26 @@
     <string name="synchronize">Sinkronkan</string>
     <string name="navigator_view">Navigator view</string>
     <string name="favorites">Favorit</string>
+
+    <string name="undo">Urungkan</string>
+    <string name="marked_as_read">Ditandai telah dibaca</string>
+    <string name="marked_as_unread">Ditandai belum dibaca</string>
+    <string name="added_to_favorites">Ditambahkan ke favorit</string>
+    <string name="removed_from_favorites">Dihapus dari favorit</string>
+    <string name="no_network">Anda sedang offline. Sinkronisasi belum tersedia, tetapi artikel yang sudah diunduh tetap dapat dibaca. Sambungkan kembali lalu coba lagi.</string>
+    <string name="sync_completed_no_new_articles">Semua sudah diperbarui. Tidak ada artikel baru.</string>
+    <string name="sync_completed_with_errors">Sinkronisasi selesai, tetapi beberapa feed tidak dapat diperbarui.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Sinkronisasi selesai. %1$d artikel baru ditambahkan.</item>
+        <item quantity="other">Sinkronisasi selesai. %1$d artikel baru ditambahkan.</item>
+    </plurals>
+    <string name="could_not_load_articles">Artikel tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="could_not_load_feeds">Feed tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="could_not_load_more_articles">Artikel lainnya tidak dapat dimuat.</string>
+    <string name="try_again">Coba lagi</string>
+    <string name="no_account_can_add_feeds">Tidak ada akun yang dapat menambahkan feed</string>
+    <string name="no_account_can_add_feeds_message">Tambahkan atau pilih akun yang mendukung langganan feed, lalu kembali ke sini.</string>
+    <string name="open_accounts">Buka Akun</string>
+    <string name="feed_check_title_no_network">Anda sedang offline</string>
+    <string name="feed_check_no_network">Droidrops tidak dapat memeriksa alamat ini karena tidak ada koneksi internet. Server belum dihubungi, jadi kami tidak dapat memastikan apakah alamat atau server berfungsi. Sambungkan kembali lalu coba lagi.</string>
 </resources>

@@ -36,6 +36,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberTopAppBarState
@@ -92,10 +93,11 @@ import com.readrops.app.util.KeyboardShortcutHandler
 import com.readrops.app.util.Shortcut
 import com.readrops.app.util.components.LoadingScreen
 import com.readrops.app.util.components.Placeholder
+import com.readrops.app.util.components.DropMascot
+import com.readrops.app.util.components.ErrorMessage
 import com.readrops.app.util.components.RefreshBanner
 import com.readrops.app.util.components.RefreshStatusBanner
 import com.readrops.app.util.components.RefreshScreen
-import com.readrops.app.util.extensions.isError
 import com.readrops.app.util.extensions.isLoading
 import com.readrops.app.util.extensions.isNotEmpty
 import com.readrops.app.util.extensions.isTabletUi
@@ -444,6 +446,27 @@ object TimelineTab : Tab {
             }
         }
 
+        LaunchedEffect(state.syncNewItemsCount) {
+            val newItemsCount = state.syncNewItemsCount ?: return@LaunchedEffect
+            val message = when {
+                state.localSyncErrors?.isNotEmpty() == true ->
+                    context.getString(R.string.sync_completed_with_errors)
+
+                newItemsCount == 0 -> context.getString(R.string.sync_completed_no_new_articles)
+                else -> context.resources.getQuantityString(
+                    R.plurals.sync_new_articles_added,
+                    newItemsCount,
+                    newItemsCount
+                )
+            }
+
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
+            screenModel.resetSyncSummary()
+        }
+
         LaunchedEffect(state.syncError) {
             if (state.syncError != null) {
                 val action = snackbarHostState.showSnackbar(
@@ -563,10 +586,11 @@ object TimelineTab : Tab {
                                     LoadingScreen(isRefreshing = state.isRefreshing)
                                 }
 
-                                items.isError() -> {
-                                    Placeholder(
-                                        text = stringResource(R.string.error_occured),
-                                        painter = painterResource(id = R.drawable.ic_error)
+                                items.loadState.refresh is LoadState.Error && items.itemCount == 0 -> {
+                                    ErrorMessage(
+                                        exception = (items.loadState.refresh as LoadState.Error).error,
+                                        titleRes = R.string.could_not_load_articles,
+                                        onRetry = { items.retry() }
                                     )
                                 }
 
@@ -630,34 +654,28 @@ object TimelineTab : Tab {
                                                         onFavorite = {
                                                             val wasStarred =
                                                                 itemWithFeed.item.isStarred
+                                                            val isStarred = !wasStarred
 
                                                             screenModel.setStarState(
                                                                 itemWithFeed.item,
-                                                                isStarred = !wasStarred
+                                                                isStarred = isStarred
                                                             )
 
-                                                            // only the removal is offered an undo:
-                                                            // adding a favourite is visible and
-                                                            // trivially reversible, losing one is not
-                                                            if (wasStarred) {
-                                                                coroutineScope.launch {
-                                                                    val action =
-                                                                        snackbarHostState.showSnackbar(
-                                                                            message = context.getString(
-                                                                                R.string.removed_from_favorites
-                                                                            ),
-                                                                            actionLabel = context.getString(
-                                                                                R.string.undo
-                                                                            ),
-                                                                            duration = SnackbarDuration.Short
-                                                                        )
+                                                            coroutineScope.launch {
+                                                                val action = snackbarHostState.showSnackbar(
+                                                                    message = context.getString(
+                                                                        if (isStarred) R.string.added_to_favorites
+                                                                        else R.string.removed_from_favorites
+                                                                    ),
+                                                                    actionLabel = context.getString(R.string.undo),
+                                                                    duration = SnackbarDuration.Short
+                                                                )
 
-                                                                    if (action == SnackbarResult.ActionPerformed) {
-                                                                        screenModel.setStarState(
-                                                                            itemWithFeed.item,
-                                                                            isStarred = wasStarred
-                                                                        )
-                                                                    }
+                                                                if (action == SnackbarResult.ActionPerformed) {
+                                                                    screenModel.setStarState(
+                                                                        itemWithFeed.item,
+                                                                        isStarred = wasStarred
+                                                                    )
                                                                 }
                                                             }
                                                         },
@@ -666,22 +684,24 @@ object TimelineTab : Tab {
                                                         },
                                                         onSetReadState = {
                                                             val wasRead = itemWithFeed.item.isRead
-                                                            screenModel.updateItemReadState(itemWithFeed.item)
+                                                            val isRead = !wasRead
+                                                            screenModel.setItemReadState(itemWithFeed.item, isRead)
 
-                                                            if (!wasRead) {
-                                                                coroutineScope.launch {
-                                                                    val action = snackbarHostState.showSnackbar(
-                                                                        message = context.getString(R.string.marked_as_read),
-                                                                        actionLabel = context.getString(R.string.undo),
-                                                                        duration = SnackbarDuration.Short
+                                                            coroutineScope.launch {
+                                                                val action = snackbarHostState.showSnackbar(
+                                                                    message = context.getString(
+                                                                        if (isRead) R.string.marked_as_read
+                                                                        else R.string.marked_as_unread
+                                                                    ),
+                                                                    actionLabel = context.getString(R.string.undo),
+                                                                    duration = SnackbarDuration.Short
+                                                                )
+
+                                                                if (action == SnackbarResult.ActionPerformed) {
+                                                                    screenModel.setItemReadState(
+                                                                        itemWithFeed.item,
+                                                                        isRead = wasRead
                                                                     )
-
-                                                                    if (action == SnackbarResult.ActionPerformed) {
-                                                                        screenModel.setItemReadState(
-                                                                            itemWithFeed.item,
-                                                                            isRead = false
-                                                                        )
-                                                                    }
                                                                 }
                                                             }
                                                         },
@@ -697,6 +717,32 @@ object TimelineTab : Tab {
                                                     )
                                                 } else {
                                                     TimelineItemPlaceholder(preferences.itemSize)
+                                                }
+                                            }
+
+                                            if (items.loadState.append is LoadState.Error) {
+                                                item(key = "append-load-error") {
+                                                    Column(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .padding(vertical = MaterialTheme.spacing.mediumSpacing),
+                                                        horizontalAlignment = Alignment.CenterHorizontally
+                                                    ) {
+                                                        DropMascot(
+                                                            modifier = Modifier
+                                                                .width(72.dp)
+                                                                .height(72.dp),
+                                                            concerned = true
+                                                        )
+                                                        Text(
+                                                            text = stringResource(R.string.could_not_load_more_articles),
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                        TextButton(onClick = { items.retry() }) {
+                                                            Text(stringResource(R.string.try_again))
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -792,11 +838,11 @@ object TimelineTab : Tab {
                 .padding(horizontal = MaterialTheme.spacing.largeSpacing),
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_timeline),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = MaterialTheme.spacing.shortSpacing)
+            DropMascot(
+                modifier = Modifier
+                    .padding(bottom = MaterialTheme.spacing.shortSpacing)
+                    .width(148.dp)
+                    .height(148.dp)
             )
             Text(
                 text = stringResource(R.string.empty_timeline_title),

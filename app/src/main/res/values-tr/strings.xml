@@ -1,2 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="undo">Geri al</string>
+    <string name="marked_as_read">Okundu olarak işaretlendi</string>
+    <string name="marked_as_unread">Okunmadı olarak işaretlendi</string>
+    <string name="added_to_favorites">Favorilere eklendi</string>
+    <string name="removed_from_favorites">Favorilerden kaldırıldı</string>
+    <string name="no_network">Çevrimdışısınız. Şu anda eşitleme yapılamıyor, ancak indirilen makaleleri okumaya devam edebilirsiniz. Bağlanıp yeniden deneyin.</string>
+    <string name="sync_completed_no_new_articles">Her şey güncel. Yeni makale yok.</string>
+    <string name="sync_completed_with_errors">Eşitleme tamamlandı, ancak bazı akışlar güncellenemedi.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Eşitleme tamamlandı. %1$d yeni makale eklendi.</item>
+        <item quantity="other">Eşitleme tamamlandı. %1$d yeni makale eklendi.</item>
+    </plurals>
+    <string name="could_not_load_articles">Makaleler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</string>
+    <string name="could_not_load_feeds">Akışlar yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</string>
+    <string name="could_not_load_more_articles">Daha fazla makale yüklenemedi.</string>
+    <string name="try_again">Yeniden dene</string>
+    <string name="no_account_can_add_feeds">Hiçbir hesap akış ekleyemiyor</string>
+    <string name="no_account_can_add_feeds_message">Akış aboneliklerini destekleyen bir hesap ekleyin veya seçin, ardından buraya dönün.</string>
+    <string name="open_accounts">Hesaplara git</string>
+    <string name="feed_check_title_no_network">Cevrimdisisiniz</string>
+    <string name="feed_check_no_network">Internet baglantisi olmadigi icin Droidrops bu adresi kontrol edemedi. Sunucuya ulasilmadi; bu nedenle adresin veya sunucunun calisip calismadigi anlasilamiyor. Yeniden baglanip tekrar deneyin.</string>
+</resources>

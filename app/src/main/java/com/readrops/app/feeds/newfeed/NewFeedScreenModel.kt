@@ -7,6 +7,7 @@ import cafe.adriel.voyager.core.model.screenModelScope
 import com.readrops.api.localfeed.LocalRSSDataSource
 import com.readrops.api.localfeed.FeedUrlChecker
 import com.readrops.api.localfeed.FeedUrlCheckResult
+import com.readrops.api.localfeed.FeedUrlCheckStatus
 import com.readrops.api.services.Credentials
 import com.readrops.api.utils.ApiUtils
 import com.readrops.api.utils.AuthInterceptor
@@ -54,15 +55,18 @@ class NewFeedScreenModel(
                 .map { it.filter { account -> account.config.canCreateFeed } }
                 .collect { accounts ->
                     val selectedAccount = accounts.find { it.isCurrentAccount }
-                        ?: accounts.first()
+                        ?: accounts.firstOrNull()
 
-                    accountError = AccountError.from(selectedAccount, context)
+                    if (selectedAccount != null) {
+                        accountError = AccountError.from(selectedAccount, context)
+                    }
                     selectedAccountState.update { selectedAccount }
 
                     mutableState.update { newFeedState ->
                         newFeedState.copy(
                             accounts = accounts,
-                            selectedAccount = selectedAccount
+                            selectedAccount = selectedAccount,
+                            hasLoadedAccounts = true
                         )
                     }
                 }
@@ -100,6 +104,11 @@ class NewFeedScreenModel(
     fun validate() {
         if (!context.isConnected()) {
             mutableState.update { it.copy(error = context.getString(R.string.no_network)) }
+            return
+        }
+
+        if (state.value.selectedAccount == null) {
+            mutableState.update { it.copy(error = context.getString(R.string.no_account_can_add_feeds)) }
             return
         }
 
@@ -166,7 +175,18 @@ class NewFeedScreenModel(
 
         screenModelScope.launch(dispatcher) {
             mutableState.update { it.copy(isDiagnosing = true, feedUrlCheck = null) }
-            val result = FeedUrlChecker(get<OkHttpClient>()).check(url.withScheme(), authHeaders())
+            // Avoid reporting an offline DNS lookup as a bad server address. The request has
+            // not reached the server, so explain that directly and leave server checks pending.
+            val result = if (context.isConnected()) {
+                FeedUrlChecker(get<OkHttpClient>()).check(url.withScheme(), authHeaders())
+            } else {
+                FeedUrlCheckResult(
+                    status = FeedUrlCheckStatus.NO_NETWORK,
+                    host = url.withScheme().substringAfter("://").substringBefore('/'),
+                    isHttps = url.withScheme().startsWith("https://", ignoreCase = true),
+                    detail = "No connected network",
+                )
+            }
             get<DiagnosticLog>().info(
                 "Feed check",
                 "Feed URL check: ${result.status}; HTTP ${result.httpCode ?: "none"}; " +
@@ -462,6 +482,7 @@ class NewFeedScreenModel(
 data class State(
     private val url: String = "",
     val isPasswordVisible: Boolean = false,
+    val hasLoadedAccounts: Boolean = false,
     val selectedAccount: Account? = null,
     val selectedFolder: Folder? = null,
     val accounts: List<Account> = listOf(),

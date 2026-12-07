@@ -185,4 +185,26 @@
     <string name="timeline">Timeline</string>
     <string name="update_color">Farbe aktualisieren</string>
     <string name="provide_root_url">Bitte geben Sie die Root-URL des Dienstes an</string>
+
+    <string name="undo">Rückgängig</string>
+    <string name="marked_as_read">Als gelesen markiert</string>
+    <string name="marked_as_unread">Als ungelesen markiert</string>
+    <string name="added_to_favorites">Zu Favoriten hinzugefügt</string>
+    <string name="removed_from_favorites">Aus Favoriten entfernt</string>
+    <string name="no_network">Du bist offline. Synchronisieren ist gerade nicht möglich, aber heruntergeladene Artikel bleiben lesbar. Stelle die Verbindung wieder her und versuche es erneut.</string>
+    <string name="sync_completed_no_new_articles">Alles ist auf dem neuesten Stand. Keine neuen Artikel.</string>
+    <string name="sync_completed_with_errors">Synchronisierung beendet, aber einige Feeds konnten nicht aktualisiert werden.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Synchronisierung abgeschlossen. %1$d neuer Artikel hinzugefügt.</item>
+        <item quantity="other">Synchronisierung abgeschlossen. %1$d neue Artikel hinzugefügt.</item>
+    </plurals>
+    <string name="could_not_load_articles">Artikel konnten nicht geladen werden. Überprüfe deine Verbindung und versuche es erneut.</string>
+    <string name="could_not_load_feeds">Feeds konnten nicht geladen werden. Überprüfe deine Verbindung und versuche es erneut.</string>
+    <string name="could_not_load_more_articles">Weitere Artikel konnten nicht geladen werden.</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="no_account_can_add_feeds">Kein Konto kann Feeds hinzufügen</string>
+    <string name="no_account_can_add_feeds_message">Füge ein Konto hinzu oder wechsle zu einem Konto, das Feed-Abos unterstützt, und kehre dann hierher zurück.</string>
+    <string name="open_accounts">Zu den Konten</string>
+    <string name="feed_check_title_no_network">Du bist offline</string>
+    <string name="feed_check_no_network">Droidrops konnte diese Adresse nicht pruefen, weil keine Internetverbindung besteht. Der Server wurde nicht kontaktiert. Deshalb laesst sich nicht feststellen, ob die Adresse oder der Server funktioniert. Stelle die Verbindung wieder her und versuche es erneut.</string>
 </resources>

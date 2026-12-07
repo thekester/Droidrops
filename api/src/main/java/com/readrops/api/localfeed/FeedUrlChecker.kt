@@ -254,6 +254,7 @@ class FeedUrlChecker(private val client: OkHttpClient) {
 
 enum class FeedUrlCheckStatus {
     INVALID_URL,
+    NO_NETWORK,
     DNS_FAILED,
     TLS_FAILED,
     TIMEOUT,

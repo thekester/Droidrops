@@ -195,4 +195,26 @@
     <string name="default_category">Categoría por defecto</string>
     <string name="use_default_color">Usar color por defecto</string>
     <string name="load_color_new_favicon">Cargar color desde un nuevo Favicon</string>
+
+    <string name="undo">Deshacer</string>
+    <string name="marked_as_read">Marcado como leído</string>
+    <string name="marked_as_unread">Marcado como no leído</string>
+    <string name="added_to_favorites">Añadido a favoritos</string>
+    <string name="removed_from_favorites">Eliminado de favoritos</string>
+    <string name="no_network">Estás sin conexión. No puedes sincronizar ahora, pero puedes seguir leyendo los artículos descargados. Conéctate y vuelve a intentarlo.</string>
+    <string name="sync_completed_no_new_articles">Todo está al día. No hay artículos nuevos.</string>
+    <string name="sync_completed_with_errors">La sincronización terminó, pero no se pudieron actualizar algunos feeds.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Sincronización completada. Se añadió %1$d artículo nuevo.</item>
+        <item quantity="other">Sincronización completada. Se añadieron %1$d artículos nuevos.</item>
+    </plurals>
+    <string name="could_not_load_articles">No se pudieron cargar los artículos. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="could_not_load_feeds">No se pudieron cargar los feeds. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="could_not_load_more_articles">No se pudieron cargar más artículos.</string>
+    <string name="try_again">Volver a intentar</string>
+    <string name="no_account_can_add_feeds">Ninguna cuenta puede añadir feeds</string>
+    <string name="no_account_can_add_feeds_message">Añade o selecciona una cuenta compatible con suscripciones a feeds y vuelve aquí.</string>
+    <string name="open_accounts">Ir a Cuentas</string>
+    <string name="feed_check_title_no_network">No tienes conexion</string>
+    <string name="feed_check_no_network">Droidrops no pudo comprobar esta direccion porque no hay conexion a Internet. No se ha contactado con el servidor, asi que no podemos saber si la direccion o el servidor funcionan. Vuelve a conectarte e intentalo de nuevo.</string>
 </resources>

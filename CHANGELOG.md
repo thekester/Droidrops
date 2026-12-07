@@ -1,3 +1,18 @@
+# v2.2.53
+
+## Changes
+
+- Add a weekly storage-cleanup reminder with the Droidrops mascot. It only opens the local cleanup preview; it never deletes articles automatically, and reminders can be disabled.
+- Add the mascot to empty states, feed diagnostics, and sync errors.
+- Explain when a feed URL cannot be checked because the device is offline, without blaming the server.
+- Show a short sync summary with the number of new articles when synchronization completes.
+
+## Fixes
+
+- Keep already loaded timeline articles visible when loading another page fails, and offer a retry.
+- Prevent the Feeds tab from waiting indefinitely when it is opened after account setup.
+- Keep downloaded articles available when a sync cannot run offline, and report that sync was unavailable.
+
 # v2.2.52
 
 ## Fixes

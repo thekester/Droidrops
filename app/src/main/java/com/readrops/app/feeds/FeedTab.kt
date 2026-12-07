@@ -2,6 +2,7 @@ package com.readrops.app.feeds
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
@@ -49,8 +51,8 @@ import com.readrops.app.feeds.components.FolderExpandableItem
 import com.readrops.app.feeds.dialogs.FeedDialogs
 import com.readrops.app.feeds.newfeed.NewFeedScreen
 import com.readrops.app.util.components.CenteredProgressIndicator
+import com.readrops.app.util.components.DropMascot
 import com.readrops.app.util.components.ErrorMessage
-import com.readrops.app.util.components.Placeholder
 import com.readrops.app.util.theme.spacing
 import com.readrops.db.entities.Feed
 import com.readrops.db.entities.Folder
@@ -257,10 +259,18 @@ object FeedTab : Tab {
                                 }
                             }
                         } else {
-                            Placeholder(
-                                text = stringResource(R.string.no_feed),
-                                painter = painterResource(R.drawable.ic_rss_feed_grey)
-                            )
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                DropMascot(Modifier.size(132.dp))
+                                Text(
+                                    text = stringResource(R.string.no_feed),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.padding(top = MaterialTheme.spacing.shortSpacing)
+                                )
+                            }
                         }
                     }
 
@@ -271,7 +281,10 @@ object FeedTab : Tab {
                     is FolderAndFeedsState.ErrorState -> {
                         val exception =
                             (state.foldersAndFeeds as FolderAndFeedsState.ErrorState).exception
-                        ErrorMessage(exception = exception)
+                        ErrorMessage(
+                            exception = exception,
+                            titleRes = R.string.could_not_load_feeds
+                        )
                     }
                 }
             }

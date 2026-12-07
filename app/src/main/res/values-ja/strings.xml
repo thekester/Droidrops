@@ -157,4 +157,24 @@
     <string name="date">日付</string>
     <string name="ascending">昇順</string>
     <string name="descending">降順</string>
+
+    <string name="undo">元に戻す</string>
+    <string name="marked_as_read">既読にしました</string>
+    <string name="marked_as_unread">未読にしました</string>
+    <string name="added_to_favorites">お気に入りに追加しました</string>
+    <string name="removed_from_favorites">お気に入りから削除しました</string>
+    <string name="no_network">オフラインのため同期できませんが、ダウンロード済みの記事は引き続き読めます。接続を復元して再試行してください。</string>
+    <string name="sync_completed_no_new_articles">最新の状態です。新しい記事はありません。</string>
+    <string name="sync_completed_with_errors">同期は完了しましたが、更新できなかったフィードがあります。</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">同期が完了し、新しい記事を %1$d 件追加しました。</item>
+        <item quantity="other">同期が完了し、新しい記事を %1$d 件追加しました。</item>
+    </plurals>
+    <string name="could_not_load_articles">記事を読み込めませんでした。通信状況を確認して、もう一度お試しください。</string>
+    <string name="could_not_load_feeds">フィードを読み込めませんでした。通信状況を確認して、もう一度お試しください。</string>
+    <string name="could_not_load_more_articles">これ以上の記事を読み込めませんでした。</string>
+    <string name="try_again">再試行</string>
+    <string name="no_account_can_add_feeds">フィードを追加できるアカウントがありません</string>
+    <string name="no_account_can_add_feeds_message">フィード登録に対応したアカウントを追加または選択してから、ここに戻ってください。</string>
+    <string name="open_accounts">アカウントを開く</string>
 </resources>

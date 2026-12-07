@@ -145,7 +145,7 @@
     <string name="invalid_folder">Pasta inválida</string>
     <string name="invalid_feed">Feed inválido</string>
     <string name="error_image_download">Um erro ocorreu ao baixar a imagem</string>
-    <string name="no_network">Nenhuma conexão de rede disponível</string>
+    <string name="no_network">Você está offline. Não é possível sincronizar agora, mas os artigos baixados continuam disponíveis para leitura. Reconecte-se e tente novamente.</string>
     <string name="regular">Normal</string>
     <string name="grant_access_notifications">Conceder acesso às notificações</string>
     <string name="system_notifications_disabled">As notificações do sistema estão atualmente desativadas. Clique aqui para ativá-las</string>
@@ -223,4 +223,25 @@
     <string name="disabled">Desabilitado</string>
     <string name="swipe_to_right_action">Ação ao deslizar para direita</string>
     <string name="swipe_to_left_action">Ação ao deslizar para esquerda</string>
+
+    <string name="undo">Desfazer</string>
+    <string name="marked_as_read">Marcado como lido</string>
+    <string name="marked_as_unread">Marcado como não lido</string>
+    <string name="added_to_favorites">Adicionado aos favoritos</string>
+    <string name="removed_from_favorites">Removido dos favoritos</string>
+    <string name="sync_completed_no_new_articles">Tudo em dia. Nenhum artigo novo.</string>
+    <string name="sync_completed_with_errors">Sincronização concluída, mas não foi possível atualizar alguns feeds.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Sincronização concluída. %1$d artigo novo adicionado.</item>
+        <item quantity="other">Sincronização concluída. %1$d novos artigos adicionados.</item>
+    </plurals>
+    <string name="could_not_load_articles">Não foi possível carregar os artigos. Verifique sua conexão e tente novamente.</string>
+    <string name="could_not_load_feeds">Não foi possível carregar os feeds. Verifique sua conexão e tente novamente.</string>
+    <string name="could_not_load_more_articles">Não foi possível carregar mais artigos.</string>
+    <string name="try_again">Tentar novamente</string>
+    <string name="no_account_can_add_feeds">Nenhuma conta pode adicionar feeds</string>
+    <string name="no_account_can_add_feeds_message">Adicione ou selecione uma conta compatível com inscrições em feeds e volte aqui.</string>
+    <string name="open_accounts">Ir para contas</string>
+    <string name="feed_check_title_no_network">Voce esta sem conexao</string>
+    <string name="feed_check_no_network">O Droidrops nao conseguiu verificar este endereco porque nao ha conexao com a internet. O servidor nao foi contatado, entao nao e possivel saber se o endereco ou o servidor estao funcionando. Conecte-se novamente e tente outra vez.</string>
 </resources>

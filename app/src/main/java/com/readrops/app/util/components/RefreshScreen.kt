@@ -3,6 +3,7 @@ package com.readrops.app.util.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,7 @@ fun RefreshIndicator(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.padding(MaterialTheme.spacing.mediumSpacing)
     ) {
+        DropMascot(Modifier.padding(bottom = MaterialTheme.spacing.shortSpacing).size(112.dp))
         if (feedMax > 0) {
             LinearProgressIndicator(
                 progress = { feedCount.toFloat() / feedMax.toFloat() }

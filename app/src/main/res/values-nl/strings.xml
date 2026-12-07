@@ -163,4 +163,26 @@
     <string name="enable_all">Alles inschakelen</string>
     <string name="disable_all">Alles uitschakelen</string>
     <string name="open_source_libraries">Opensourcebibliotheken</string>
+
+    <string name="undo">Ongedaan maken</string>
+    <string name="marked_as_read">Gemarkeerd als gelezen</string>
+    <string name="marked_as_unread">Gemarkeerd als ongelezen</string>
+    <string name="added_to_favorites">Toegevoegd aan favorieten</string>
+    <string name="removed_from_favorites">Verwijderd uit favorieten</string>
+    <string name="no_network">Je bent offline. Synchroniseren kan nu niet, maar gedownloade artikelen blijven leesbaar. Maak opnieuw verbinding en probeer het opnieuw.</string>
+    <string name="sync_completed_no_new_articles">Alles is bijgewerkt. Geen nieuwe artikelen.</string>
+    <string name="sync_completed_with_errors">Synchronisatie voltooid, maar sommige feeds konden niet worden bijgewerkt.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Synchronisatie voltooid. %1$d nieuw artikel toegevoegd.</item>
+        <item quantity="other">Synchronisatie voltooid. %1$d nieuwe artikelen toegevoegd.</item>
+    </plurals>
+    <string name="could_not_load_articles">De artikelen konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="could_not_load_feeds">De feeds konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="could_not_load_more_articles">Er konden geen meer artikelen worden geladen.</string>
+    <string name="try_again">Opnieuw proberen</string>
+    <string name="no_account_can_add_feeds">Geen account kan feeds toevoegen</string>
+    <string name="no_account_can_add_feeds_message">Voeg een account toe of selecteer een account dat feedabonnementen ondersteunt en kom daarna terug.</string>
+    <string name="open_accounts">Naar accounts</string>
+    <string name="feed_check_title_no_network">Je bent offline</string>
+    <string name="feed_check_no_network">Droidrops kon dit adres niet controleren omdat er geen internetverbinding is. De server is niet benaderd, dus we kunnen niet vaststellen of het adres of de server werkt. Maak opnieuw verbinding en probeer het nog eens.</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +27,18 @@ data class Preference<T>(
 class Preferences(
     dataStore: DataStorePreferences,
 ) {
+
+    val cleanupReminderEnabled = Preference(
+        dataStore = dataStore,
+        key = booleanPreferencesKey("cleanup_reminder_enabled"),
+        default = true
+    )
+
+    val cleanupReminderLastShownAt = Preference(
+        dataStore = dataStore,
+        key = longPreferencesKey("cleanup_reminder_last_shown_at"),
+        default = 0L
+    )
 
     val theme = Preference(
         dataStore = dataStore,

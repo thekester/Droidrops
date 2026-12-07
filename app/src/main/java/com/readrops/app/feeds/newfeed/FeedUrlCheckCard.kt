@@ -66,6 +66,7 @@ import com.readrops.api.localfeed.FeedUrlCheckResult
 import com.readrops.api.localfeed.FeedUrlCheckStatus
 import com.readrops.api.localfeed.TlsProblem
 import com.readrops.app.R
+import com.readrops.app.util.components.DropMascot
 import com.readrops.app.util.theme.ShortSpacer
 import com.readrops.app.util.theme.VeryShortSpacer
 import com.readrops.app.util.theme.spacing
@@ -108,7 +109,15 @@ fun FeedUrlCheckCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null)
                 Spacer(Modifier.width(MaterialTheme.spacing.shortSpacing))
-                Text(stringResource(result.titleRes()), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(result.titleRes()),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                if (severity == Severity.PROBLEM) {
+                    Spacer(Modifier.width(MaterialTheme.spacing.shortSpacing))
+                    DropMascot(Modifier.size(48.dp), concerned = true)
+                }
             }
             ShortSpacer()
             Text(result.explanation(), style = MaterialTheme.typography.bodyMedium)
@@ -251,7 +260,7 @@ private fun NextStep(
             OutlinedButton(onClick = onRetry, modifier = buttonModifier) {
                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(MaterialTheme.spacing.shortSpacing))
-                Text(stringResource(R.string.feed_check_retry))
+                Text(stringResource(R.string.try_again))
             }
     }
 }
@@ -414,6 +423,7 @@ private fun TechnicalDetails(result: FeedUrlCheckResult) {
 }
 
 private val RETRYABLE = setOf(
+    FeedUrlCheckStatus.NO_NETWORK,
     FeedUrlCheckStatus.TIMEOUT,
     FeedUrlCheckStatus.CONNECTION_REFUSED,
     FeedUrlCheckStatus.NETWORK_ERROR,
@@ -430,6 +440,7 @@ private fun FeedUrlCheckResult.severity(): Severity = when {
 private fun FeedUrlCheckResult.stepStates(): List<StepState> {
     val failedAt = when (status) {
         FeedUrlCheckStatus.INVALID_URL -> 0
+        FeedUrlCheckStatus.NO_NETWORK -> return listOf(StepState.OK) + List(4) { StepState.SKIPPED }
         FeedUrlCheckStatus.DNS_FAILED -> 1
         FeedUrlCheckStatus.TLS_FAILED, FeedUrlCheckStatus.TIMEOUT,
         FeedUrlCheckStatus.CONNECTION_REFUSED, FeedUrlCheckStatus.NETWORK_ERROR -> 2
@@ -453,6 +464,7 @@ private fun FeedUrlCheckResult.stepStates(): List<StepState> {
 @StringRes
 private fun FeedUrlCheckResult.titleRes(): Int = when (status) {
     FeedUrlCheckStatus.INVALID_URL -> R.string.feed_check_title_invalid_url
+    FeedUrlCheckStatus.NO_NETWORK -> R.string.feed_check_title_no_network
     FeedUrlCheckStatus.DNS_FAILED -> R.string.feed_check_title_dns_failed
     FeedUrlCheckStatus.TLS_FAILED ->
         if (plainHttpAvailable) R.string.feed_check_title_plain_http else R.string.feed_check_title_tls_failed
@@ -474,6 +486,7 @@ private fun FeedUrlCheckResult.titleRes(): Int = when (status) {
 @Composable
 private fun FeedUrlCheckResult.explanation(): String = when (status) {
     FeedUrlCheckStatus.INVALID_URL -> stringResource(R.string.feed_check_invalid_url)
+    FeedUrlCheckStatus.NO_NETWORK -> stringResource(R.string.feed_check_no_network)
     FeedUrlCheckStatus.DNS_FAILED -> stringResource(R.string.feed_check_dns_failed)
     FeedUrlCheckStatus.TLS_FAILED -> stringResource(
         when {

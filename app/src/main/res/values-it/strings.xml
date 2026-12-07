@@ -90,4 +90,26 @@
     <string name="add_feed_title">Aggiungi un flusso</string>
     <string name="settings">Impostazioni</string>
     <string name="add_feed">Aggiungi un flusso</string>
+
+    <string name="undo">Annulla</string>
+    <string name="marked_as_read">Segnato come letto</string>
+    <string name="marked_as_unread">Segnato come non letto</string>
+    <string name="added_to_favorites">Aggiunto ai preferiti</string>
+    <string name="removed_from_favorites">Rimosso dai preferiti</string>
+    <string name="no_network">Sei offline. La sincronizzazione non è disponibile, ma puoi continuare a leggere gli articoli scaricati. Riconnettiti e riprova.</string>
+    <string name="sync_completed_no_new_articles">È tutto aggiornato. Nessun nuovo articolo.</string>
+    <string name="sync_completed_with_errors">Sincronizzazione completata, ma non è stato possibile aggiornare alcuni feed.</string>
+    <plurals name="sync_new_articles_added">
+        <item quantity="one">Sincronizzazione completata. Aggiunto %1$d nuovo articolo.</item>
+        <item quantity="other">Sincronizzazione completata. Aggiunti %1$d nuovi articoli.</item>
+    </plurals>
+    <string name="could_not_load_articles">Impossibile caricare gli articoli. Controlla la connessione e riprova.</string>
+    <string name="could_not_load_feeds">Impossibile caricare i feed. Controlla la connessione e riprova.</string>
+    <string name="could_not_load_more_articles">Impossibile caricare altri articoli.</string>
+    <string name="try_again">Riprova</string>
+    <string name="no_account_can_add_feeds">Nessun account può aggiungere feed</string>
+    <string name="no_account_can_add_feeds_message">Aggiungi o seleziona un account che supporti le iscrizioni ai feed, poi torna qui.</string>
+    <string name="open_accounts">Vai agli account</string>
+    <string name="feed_check_title_no_network">Sei offline</string>
+    <string name="feed_check_no_network">Droidrops non ha potuto controllare questo indirizzo perche manca una connessione a Internet. Il server non e stato contattato, quindi non possiamo sapere se indirizzo o il server funzionano. Riconnettiti e riprova.</string>
 </resources>

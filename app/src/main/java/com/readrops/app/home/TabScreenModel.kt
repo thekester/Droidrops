@@ -39,7 +39,10 @@ abstract class TabScreenModel(
 
     protected var accountError: AccountError? = null
 
-    private val _accountEvent = MutableSharedFlow<Account>()
+    // Tab screen models are created lazily when the user first opens a tab. Keep the latest
+    // account so a model created after the account was selected does not wait forever for an
+    // event that has already been emitted.
+    private val _accountEvent = MutableSharedFlow<Account>(replay = 1)
     protected val accountEvent =
         _accountEvent.shareIn(scope = screenModelScope, started = SharingStarted.Eagerly)
 

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -40,6 +41,7 @@ import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -52,13 +54,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.readrops.app.R
+import com.readrops.app.account.AccountTab
 import com.readrops.app.account.selection.adaptiveIconPainterResource
+import com.readrops.app.home.HomeScreen
 import com.readrops.app.util.components.AndroidScreen
+import com.readrops.app.util.components.CenteredColumn
+import com.readrops.app.util.components.CenteredProgressIndicator
+import com.readrops.app.util.components.DropMascot
 import com.readrops.app.util.components.DropdownBox
 import com.readrops.app.util.components.DropdownBoxValue
 import com.readrops.app.util.components.LoadingButton
@@ -68,6 +76,7 @@ import com.readrops.app.util.theme.MediumSpacer
 import com.readrops.app.util.theme.ShortSpacer
 import com.readrops.app.util.theme.spacing
 import org.koin.core.parameter.parametersOf
+import kotlinx.coroutines.launch
 
 class NewFeedScreen(val url: String? = null) : AndroidScreen() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -78,6 +87,7 @@ class NewFeedScreen(val url: String? = null) : AndroidScreen() {
         val appBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
         val state by screenModel.state.collectAsStateWithLifecycle()
         val loginFocusRequester = remember { FocusRequester() }
+        val scope = rememberCoroutineScope()
         if (state.popScreen) navigator.pop()
 
         Scaffold(topBar = {
@@ -99,6 +109,41 @@ class NewFeedScreen(val url: String? = null) : AndroidScreen() {
                     .animateContentSize()
                     .fillMaxSize()
             ) {
+                if (!state.hasLoadedAccounts) {
+                    CenteredColumn {
+                        CenteredProgressIndicator()
+                    }
+                } else if (state.accounts.isEmpty()) {
+                    CenteredColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = MaterialTheme.spacing.largeSpacing)
+                    ) {
+                        DropMascot(Modifier.width(148.dp))
+                        ShortSpacer()
+                        Text(
+                            text = stringResource(R.string.no_account_can_add_feeds),
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center
+                        )
+                        ShortSpacer()
+                        Text(
+                            text = stringResource(R.string.no_account_can_add_feeds_message),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        MediumSpacer()
+                        Button(onClick = {
+                            scope.launch {
+                                navigator.pop()
+                                HomeScreen.openTab(AccountTab)
+                            }
+                        }) {
+                            Text(stringResource(R.string.open_accounts))
+                        }
+                    }
+                } else {
                 Text(stringResource(R.string.feed_directory_title), style = MaterialTheme.typography.titleLarge)
                 ShortSpacer()
                 Text(stringResource(R.string.feed_directory_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -278,6 +323,7 @@ class NewFeedScreen(val url: String? = null) : AndroidScreen() {
                     modifier = Modifier.fillMaxWidth()
                 )
                 MediumSpacer()
+                }
             }
         }
     }
