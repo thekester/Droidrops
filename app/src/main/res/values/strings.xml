@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Droidrops</string>
+    <!-- DecSync formats this string with two arguments; positional placeholders avoid aapt warnings. -->
+    <string name="notification_delete_title">Deleting app %1$s (%2$s)</string>
     <string name="feedbin_login_helper">Feedbin account email</string>
     <string name="feedbin_password_helper">Feedbin password</string>
     <string name="feedbin_url_helper">Use the Feedbin API server: https://api.feedbin.com</string>
@@ -488,7 +490,7 @@
     <string name="link_not_supported">This link type is not supported</string>
     <string name="no_app_to_open_link">No app available to open this link</string>
     <string name="last_24_hours">Last 24 hours</string>
-    <string name="feed_provides_no_content">This feed only links to the article, it does not include its text.</string>
+    <string name="feed_provides_no_content">This feed entry looks like a short summary and may not include the full article.</string>
     <string name="open_original_article">Open the original article</string>
     <string name="open_videos_in_youtube">Open videos in YouTube</string>
     <string name="swipe_between_articles">Swipe between articles</string>

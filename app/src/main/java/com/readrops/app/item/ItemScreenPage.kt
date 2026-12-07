@@ -134,6 +134,7 @@ fun ItemScreenPage(
                         context = context,
                         articleId = item.id,
                         useBackgroundTitle = item.imageLink != null,
+                        onLoadFullArticle = onToggleFullContent,
                         onGlobalLayoutListener = { viewHeight, contentHeight ->
                             isScrollable = viewHeight - contentHeight < 0
                         },

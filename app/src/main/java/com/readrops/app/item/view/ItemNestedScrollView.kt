@@ -18,6 +18,7 @@ class ItemNestedScrollView(
     useBackgroundTitle: Boolean,
     onGlobalLayoutListener: (viewHeight: Int, contentHeight: Int) -> Unit,
     onUrlClick: (String) -> Unit,
+    onLoadFullArticle: () -> Unit,
     onImageClick: (List<String>, String) -> Unit,
     onImageLongPress: (String) -> Unit,
     onLinkLongPress: (String) -> Unit,
@@ -74,6 +75,7 @@ class ItemNestedScrollView(
                 val webView = ItemWebView(
                     context = context,
                     onUrlClick = onUrlClick,
+                    onLoadFullArticle = onLoadFullArticle,
                     onImageClick = onImageClick,
                     onImageLongPress = onImageLongPress,
                     onLinkLongPress = onLinkLongPress,

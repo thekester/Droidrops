@@ -516,6 +516,8 @@
     <string name="widget_disabled">Activez ce widget dans les paramètres de Droidrops</string>
     <string name="load_full_article">Charger l\'article complet</string>
     <string name="show_feed_content">Afficher le contenu du flux</string>
+    <string name="feed_provides_no_content">Ce flux semble ne fournir qu’un court résumé, sans forcément inclure l’article complet.</string>
+    <string name="open_original_article">Ouvrir l’article sur le site d’origine</string>
     <string name="full_article_not_found">Aucun texte d\'article n\'a été trouvé sur cette page</string>
     <string name="full_article_failed">Impossible de charger l\'article complet</string>
     <string name="miniflux_initial_sync_batch_size">Lot d’import initial Miniflux</string>

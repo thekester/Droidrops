@@ -34,6 +34,7 @@ import java.util.Locale
 class ItemWebView(
     context: Context,
     private val onUrlClick: (String) -> Unit,
+    private val onLoadFullArticle: () -> Unit,
     private val onImageClick: (List<String>, String) -> Unit,
     onImageLongPress: (String) -> Unit,
     private val onLinkLongPress: (String) -> Unit,
@@ -158,6 +159,8 @@ class ItemWebView(
                 }.getOrDefault(emptyList())
                 onImageClick((images + imageUrl).distinct(), imageUrl)
             }
+        } else if (uri.scheme == FULL_ARTICLE_SCHEME && uri.host == FULL_ARTICLE_HOST) {
+            onLoadFullArticle()
         } else {
             onUrlClick(url)
         }
@@ -197,11 +200,6 @@ class ItemWebView(
         )
     }
 
-    /**
-     * Some feeds, Hacker News for instance, ship entries whose body is nothing but a link.
-     * Rendering them as is gives a blank looking page, so a hint towards the real article
-     * is appended. The hint is only ever added, never replacing what the feed did provide.
-     */
     /**
      * The title attribute of an image is hover text, which webcomics use to carry a second
      * punchline. A touch screen has no hover, so it was simply unreachable. It is surfaced
@@ -243,15 +241,24 @@ class ItemWebView(
     }
 
     private fun emptyContentNotice(itemWithFeed: ItemWithFeed): String {
-        val link = itemWithFeed.item.link.orEmpty()
-        val notice = context.getString(R.string.feed_provides_no_content)
+        val notice = Element("p")
+        notice.appendElement("em")
+            .text(context.getString(R.string.feed_provides_no_content))
+        val link = itemWithFeed.item.link
+            ?.takeIf { Uri.parse(it).scheme in setOf("http", "https") }
 
-        return if (link.isEmpty()) {
-            "<p><em>$notice</em></p>"
-        } else {
-            val label = context.getString(R.string.open_original_article)
-            "<p><em>$notice</em><br><a href=\"$link\">$label</a></p>"
+        if (link != null) {
+            notice.appendElement("br")
+            notice.appendElement("a")
+                .attr("href", FULL_ARTICLE_URI)
+                .text(context.getString(R.string.load_full_article))
+            notice.appendElement("br")
+            notice.appendElement("a")
+                .attr("href", link)
+                .text(context.getString(R.string.open_original_article))
         }
+
+        return notice.outerHtml()
     }
 
     private fun formatText(
@@ -281,7 +288,11 @@ class ItemWebView(
             body.html()
         }
 
-        return if (hasNoProse(body)) html + emptyContentNotice(itemWithFeed) else html
+        return if (fullContentHtml == null && hasNoProse(body)) {
+            html + emptyContentNotice(itemWithFeed)
+        } else {
+            html
+        }
     }
 
     /** Route image taps to the standalone image viewer instead of zooming the whole article. */
@@ -300,8 +311,9 @@ class ItemWebView(
     }
 
     companion object {
-        // characters of text outside links below which an entry is considered link-only
-        private const val PROSE_THRESHOLD = 20
+        // Entries with only brief labels and metadata outside their links (for example a
+        // Hacker News item with URLs, points and comments) do not contain the article prose.
+        private const val PROSE_THRESHOLD = 120
 
         // matches the path handler above, so the relative asset urls of the template resolve here
         private const val ASSETS_BASE_URL = "https://appassets.androidplatform.net/assets/"
@@ -309,6 +321,9 @@ class ItemWebView(
         private const val IMAGE_VIEWER_HOST = "open"
         private const val IMAGE_VIEWER_QUERY = "url"
         private const val IMAGE_VIEWER_IMAGES = "images"
+        private const val FULL_ARTICLE_SCHEME = "droidrops"
+        private const val FULL_ARTICLE_HOST = "load-full-article"
+        private const val FULL_ARTICLE_URI = "$FULL_ARTICLE_SCHEME://$FULL_ARTICLE_HOST"
         private const val SHARE_SELECTION_ACTION_ID = 0xD701
         private const val IMAGE_VIEWER_URI = "$IMAGE_VIEWER_SCHEME://$IMAGE_VIEWER_HOST"
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_account">સ્થાનિક ખાતું</string>
+    <string name="decsync">DecSync</string>
+</resources>

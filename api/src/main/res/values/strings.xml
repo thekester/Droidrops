@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name" translatable="false">Readrops Library</string>
+    <!-- Override DecSync's non-positional format string to keep Android resource processing quiet. -->
+    <string name="notification_delete_title">Deleting app %1$s (%2$s)</string>
 </resources>
