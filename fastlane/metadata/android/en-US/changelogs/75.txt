@@ -1,0 +1,1 @@
+Complete the French app translation and add a locale audit to catch missing strings and broken formatting.

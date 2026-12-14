@@ -1,0 +1,1 @@
+Traduction française complète de l’application et ajout d’un contrôle pour détecter les chaînes manquantes ou les paramètres de format incorrects.
