@@ -1,9 +1,14 @@
+# v2.2.55
+
+## Changes
+
+- Complete the French app translation and add a locale audit for missing strings and broken format arguments.
+
 # v2.2.54
 
 ## Changes
 
 - Add Android app translations for the languages requested by Google Play, including Arabic, Bengali, Bulgarian, Catalan, Czech, Danish, Greek, Gujarati, Hindi, Hungarian, Icelandic, Indonesian, Kannada, Latvian, Lithuanian, Malayalam, Marathi, Norwegian, Persian, Polish, Portuguese, Punjabi, Russian, Slovak, Slovenian, Swahili, Swedish, Telugu, Thai, Ukrainian, Urdu, and Zulu. Complete the existing German, Italian, and Tamil translations.
-- Complete the French app translation and add a locale audit for missing strings and broken format arguments.
 - Add a **Load full article** action for feed entries that contain only a short summary, while keeping the original article link available.
 - Add the DecSync notification string override with positional placeholders to keep Android resource processing clean.
 
