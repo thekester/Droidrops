@@ -276,6 +276,8 @@ class ItemScreen(
                             },
                             openVideosInYoutube = state.openVideosInYoutube,
                             articleFontSize = state.articleFontSize,
+                            monochromeReader = state.monochromeArticleReader,
+                            useFeedColors = state.useFeedColorsInArticleReader,
                             onShareItem = { screenModel.shareItem(itemWithFeed, context) },
                             onShareSelectedText = { selectedText ->
                                 com.readrops.app.util.Utils.shareSelectionWithReference(

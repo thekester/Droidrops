@@ -36,6 +36,11 @@
     <string name="show_timeline_date">Show publication date</string>
     <string name="show_timeline_read_time">Show estimated reading time</string>
     <string name="article_font_size">Article text size</string>
+    <string name="article_reader">Article reader</string>
+    <string name="monochrome_article_reader">Monochrome article reader</string>
+    <string name="monochrome_article_reader_subtitle">Show article content and controls in high-contrast black and white for eInk displays.</string>
+    <string name="use_feed_colors_in_article_reader">Use feed logo colors</string>
+    <string name="use_feed_colors_in_article_reader_subtitle">Use colors sampled from feed logos for article titles, links, tags and the reader toolbar.</string>
     <string name="article_font_small">Small</string>
     <string name="article_font_normal">Normal</string>
     <string name="article_font_large">Large</string>

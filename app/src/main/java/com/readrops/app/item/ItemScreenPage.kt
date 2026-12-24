@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -57,23 +59,37 @@ fun ItemScreenPage(
     onPop: () -> Unit,
     openVideosInYoutube: Boolean,
     articleFontSize: String = "normal",
+    monochromeReader: Boolean = false,
+    useFeedColors: Boolean = true,
     modifier: Modifier = Modifier,
     fullContent: FullContentState? = null,
     onToggleFullContent: () -> Unit = {}
 ) {
     val item = itemWithFeed.item
 
-    val backgroundColor = MaterialTheme.colorScheme.background
-    val onBackgroundColor = MaterialTheme.colorScheme.onBackground
-
-    val accentColor = itemWithFeed.displayColor(MaterialTheme.colorScheme.background.toArgb())
+    val themeBackgroundColor = MaterialTheme.colorScheme.background
+    val themeTextColor = MaterialTheme.colorScheme.onBackground
+    val backgroundColor = if (monochromeReader) {
+        if (themeBackgroundColor.luminance() >= 0.5f) Color.White else Color.Black
+    } else {
+        themeBackgroundColor
+    }
+    val onBackgroundColor = if (monochromeReader) {
+        if (backgroundColor == Color.White) Color.Black else Color.White
+    } else {
+        themeTextColor
+    }
+    val accentColor = when {
+        monochromeReader -> onBackgroundColor
+        useFeedColors -> itemWithFeed.displayColor(backgroundColor.toArgb())
+        else -> MaterialTheme.colorScheme.primary
+    }
 
     val nestedScrollConnection = rememberBottomBarNestedScrollConnection()
     val density = LocalDensity.current
-    var refreshAndroidView by remember { mutableStateOf(true) }
     var isScrollable by remember { mutableStateOf(true) }
     val fullContentHtml = fullContent.shownHtml
-    var displayedFullContentHtml by remember { mutableStateOf<String?>(null) }
+    var displayedRenderKey by remember { mutableStateOf<ArticleRenderKey?>(null) }
 
     Scaffold(
         modifier = modifier.nestedScroll(nestedScrollConnection)
@@ -149,6 +165,8 @@ fun ItemScreenPage(
                         if (item.imageLink != null) {
                             BackgroundTitle(
                                 itemWithFeed = itemWithFeed,
+                                accentColor = accentColor,
+                                monochrome = monochromeReader,
                                 onClickBack = onPop
                             )
                         } else {
@@ -168,7 +186,9 @@ fun ItemScreenPage(
                                 SimpleTitle(
                                     itemWithFeed = itemWithFeed,
                                     titleColor = accentColor,
-                                    onBackgroundColor = MaterialTheme.colorScheme.onBackground,
+                                    onBackgroundColor = onBackgroundColor,
+                                    accentColor = accentColor,
+                                    monochrome = monochromeReader,
                                     bottomPadding = true
                                 )
                             }
@@ -176,7 +196,21 @@ fun ItemScreenPage(
                     }
                 },
                 update = { nestedScrollView ->
-                    if (refreshAndroidView || displayedFullContentHtml != fullContentHtml) {
+                    val renderKey = ArticleRenderKey(
+                        itemId = item.id,
+                        itemText = item.text,
+                        itemLink = item.link,
+                        websiteUrl = itemWithFeed.websiteUrl,
+                        accentColor = accentColor,
+                        backgroundColor = backgroundColor,
+                        onBackgroundColor = onBackgroundColor,
+                        openVideosInYoutube = openVideosInYoutube,
+                        articleFontSize = articleFontSize,
+                        monochromeReader = monochromeReader,
+                        fullContentHtml = fullContentHtml
+                    )
+
+                    if (displayedRenderKey != renderKey) {
                         val relativeLayout =
                             (nestedScrollView.children.toList().first() as RelativeLayout)
                         val webView = relativeLayout.children.toList()[1] as ItemWebView
@@ -188,14 +222,29 @@ fun ItemScreenPage(
                             onBackgroundColor = onBackgroundColor,
                             openVideosInYoutube = openVideosInYoutube,
                             articleFontSize = articleFontSize,
+                            monochromeReader = monochromeReader,
                             fullContentHtml = fullContentHtml
                         )
 
-                        displayedFullContentHtml = fullContentHtml
-                        refreshAndroidView = false
+                        displayedRenderKey = renderKey
                     }
                 }
             )
         }
     }
 }
+
+/** Values used to build the WebView document, excluding read/star state changes. */
+private data class ArticleRenderKey(
+    val itemId: Int,
+    val itemText: String?,
+    val itemLink: String?,
+    val websiteUrl: String?,
+    val accentColor: androidx.compose.ui.graphics.Color,
+    val backgroundColor: androidx.compose.ui.graphics.Color,
+    val onBackgroundColor: androidx.compose.ui.graphics.Color,
+    val openVideosInYoutube: Boolean,
+    val articleFontSize: String,
+    val monochromeReader: Boolean,
+    val fullContentHtml: String?
+)

@@ -10,11 +10,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -30,6 +33,8 @@ import androidx.compose.ui.res.stringResource
 @Composable
 fun BackgroundTitle(
     itemWithFeed: ItemWithFeed,
+    accentColor: Color,
+    monochrome: Boolean = false,
     onClickBack: () -> Unit,
 ) {
     val onScrimColor = Color.White.copy(alpha = 0.85f)
@@ -46,6 +51,11 @@ fun BackgroundTitle(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             error = painterResource(id = R.drawable.ic_broken_image),
+            colorFilter = if (monochrome) {
+                ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+            } else {
+                null
+            },
             modifier = Modifier
                 .fillMaxSize()
         )
@@ -73,6 +83,8 @@ fun BackgroundTitle(
                     itemWithFeed = itemWithFeed,
                     titleColor = onScrimColor,
                     onBackgroundColor = onScrimColor,
+                    accentColor = accentColor,
+                    monochrome = monochrome,
                     bottomPadding = true
                 )
             }
@@ -88,6 +100,7 @@ private fun BackgroundTitlePreview() {
     ReadropsTheme {
         BackgroundTitle(
             itemWithFeed = itemWithFeed,
+            accentColor = MaterialTheme.colorScheme.primary,
             onClickBack = {}
         )
     }

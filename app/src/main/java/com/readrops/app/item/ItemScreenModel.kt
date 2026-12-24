@@ -146,13 +146,25 @@ class ItemScreenModel(
 
         screenModelScope.launch(dispatcher) {
             combine(
-                preferences.openLinksWith.flow,
-                preferences.theme.flow,
-                preferences.openVideosInYoutube.flow,
-                preferences.swipeBetweenArticles.flow,
-                preferences.articleFontSize.flow
-            ) { openLinksWith, theme, openVideosInYoutube, swipeBetweenArticles, articleFontSize ->
-                ItemDisplayPreferences(openLinksWith, theme, openVideosInYoutube, swipeBetweenArticles, articleFontSize)
+                listOf<Flow<Any>>(
+                    preferences.openLinksWith.flow,
+                    preferences.theme.flow,
+                    preferences.openVideosInYoutube.flow,
+                    preferences.swipeBetweenArticles.flow,
+                    preferences.articleFontSize.flow,
+                    preferences.monochromeArticleReader.flow,
+                    preferences.useFeedColorsInArticleReader.flow
+                )
+            ) { values ->
+                ItemDisplayPreferences(
+                    openLinksWith = values[0] as String,
+                    theme = values[1] as String,
+                    openVideosInYoutube = values[2] as Boolean,
+                    swipeBetweenArticles = values[3] as Boolean,
+                    articleFontSize = values[4] as String,
+                    monochromeArticleReader = values[5] as Boolean,
+                    useFeedColorsInArticleReader = values[6] as Boolean
+                )
             }.collect { displayPreferences ->
                 mutableState.update {
                     it.copy(
@@ -163,7 +175,9 @@ class ItemScreenModel(
                         theme = displayPreferences.theme,
                         openVideosInYoutube = displayPreferences.openVideosInYoutube,
                         swipeBetweenArticles = displayPreferences.swipeBetweenArticles,
-                        articleFontSize = displayPreferences.articleFontSize
+                        articleFontSize = displayPreferences.articleFontSize,
+                        monochromeArticleReader = displayPreferences.monochromeArticleReader,
+                        useFeedColorsInArticleReader = displayPreferences.useFeedColorsInArticleReader
                     )
                 }
             }
@@ -186,7 +200,9 @@ class ItemScreenModel(
         val theme: String,
         val openVideosInYoutube: Boolean,
         val swipeBetweenArticles: Boolean,
-        val articleFontSize: String
+        val articleFontSize: String,
+        val monochromeArticleReader: Boolean,
+        val useFeedColorsInArticleReader: Boolean
     )
 
     private suspend fun findCurrentItemIndex(separateState: Boolean): Int {
@@ -509,6 +525,8 @@ data class ItemState(
     val theme: String? = "",
     val openVideosInYoutube: Boolean = false,
     val articleFontSize: String = "normal",
+    val monochromeArticleReader: Boolean = false,
+    val useFeedColorsInArticleReader: Boolean = true,
     val swipeBetweenArticles: Boolean = true,
     val error: String? = null,
     val initialPage: Int = 0,

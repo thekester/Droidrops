@@ -1,3 +1,11 @@
+# v2.2.56
+
+## Changes
+
+- Add an optional high-contrast monochrome article reader for eInk displays.
+- Let readers turn off feed-logo-derived colors in article titles, links, tags, and the reader toolbar.
+- Refresh the article WebView when its content, theme, or reader display preferences change.
+
 # v2.2.55
 
 ## Changes

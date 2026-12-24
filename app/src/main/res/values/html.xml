@@ -7,6 +7,7 @@
         %4$s: text direction (ltr or rtl)
         %5$s: content
         %6$s: article body font size
+        %7$s: optional monochrome reader class
     -->
     <string name="webview_html_template" translatable="false"><![CDATA[
 <!DOCTYPE html>
@@ -48,6 +49,10 @@
             background-color: %3$s;
             font-family: Inter !important;
             font-size: %6$s;
+        }
+
+        body.monochrome {
+            filter: grayscale(1);
         }
 
         figure, img, iframe, video {
@@ -123,7 +128,7 @@
         </style>
     </head>
 
-    <body dir=\"%4$s\">
+    <body dir=\"%4$s\" class=\"%7$s\">
       %5$s
     </body>
 </html>]]></string>

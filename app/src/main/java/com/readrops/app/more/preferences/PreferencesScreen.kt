@@ -269,6 +269,22 @@ class PreferencesScreen : AndroidScreen() {
                                 onValueChange = {}
                             )
 
+                            PreferenceHeader(text = stringResource(R.string.article_reader))
+
+                            SwitchPreferenceWidget(
+                                preference = loadedState.monochromeArticleReader.second,
+                                isChecked = loadedState.monochromeArticleReader.first,
+                                title = stringResource(R.string.monochrome_article_reader),
+                                subtitle = stringResource(R.string.monochrome_article_reader_subtitle)
+                            )
+
+                            SwitchPreferenceWidget(
+                                preference = loadedState.useFeedColorsInArticleReader.second,
+                                isChecked = loadedState.useFeedColorsInArticleReader.first,
+                                title = stringResource(R.string.use_feed_colors_in_article_reader),
+                                subtitle = stringResource(R.string.use_feed_colors_in_article_reader_subtitle)
+                            )
+
                             ListPreferenceWidget(
                                 preference = loadedState.feedListDensity.second,
                                 selectedKey = loadedState.feedListDensity.first,

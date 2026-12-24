@@ -112,6 +112,18 @@ class Preferences(
         default = "normal"
     )
 
+    val monochromeArticleReader = Preference(
+        dataStore = dataStore,
+        key = booleanPreferencesKey("monochrome_article_reader"),
+        default = false
+    )
+
+    val useFeedColorsInArticleReader = Preference(
+        dataStore = dataStore,
+        key = booleanPreferencesKey("use_feed_colors_in_article_reader"),
+        default = true
+    )
+
     val feedListDensity = Preference(
         dataStore = dataStore,
         key = stringPreferencesKey("feed_list_density"),

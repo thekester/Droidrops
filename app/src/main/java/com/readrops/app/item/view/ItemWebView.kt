@@ -173,6 +173,7 @@ class ItemWebView(
         onBackgroundColor: Color,
         openVideosInYoutube: Boolean = false,
         articleFontSize: String = "normal",
+        monochromeReader: Boolean = false,
         fullContentHtml: String? = null
     ) {
         val direction = if (Locale.getDefault().layoutDirection == LAYOUT_DIRECTION_LTR) {
@@ -188,7 +189,8 @@ class ItemWebView(
             Utils.getCssColor(backgroundColor.toArgb()),
             direction,
             formatText(itemWithFeed, openVideosInYoutube, fullContentHtml),
-            articleFontCssSize(articleFontSize)
+            articleFontCssSize(articleFontSize),
+            if (monochromeReader) "monochrome" else ""
         )
 
         loadDataWithBaseURL(

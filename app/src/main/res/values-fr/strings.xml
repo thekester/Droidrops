@@ -49,6 +49,11 @@
     <string name="show_timeline_date">Afficher la date de publication</string>
     <string name="show_timeline_read_time">Afficher le temps de lecture estimé</string>
     <string name="article_font_size">Taille du texte des articles</string>
+    <string name="article_reader">Lecture des articles</string>
+    <string name="monochrome_article_reader">Lecteur d’articles monochrome</string>
+    <string name="monochrome_article_reader_subtitle">Affiche le contenu et les commandes en noir et blanc contrasté pour les écrans eInk.</string>
+    <string name="use_feed_colors_in_article_reader">Couleurs des logos de flux</string>
+    <string name="use_feed_colors_in_article_reader_subtitle">Utilise les couleurs extraites des logos pour les titres, liens, tags et la barre du lecteur.</string>
     <string name="article_font_small">Petite</string>
     <string name="article_font_normal">Normale</string>
     <string name="article_font_large">Grande</string>

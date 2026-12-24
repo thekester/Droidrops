@@ -3,6 +3,8 @@ package com.readrops.app.util.components
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -15,7 +17,8 @@ fun FeedIcon(
     iconUrl: String?,
     name: String,
     modifier: Modifier = Modifier,
-    size: Dp = 24.dp
+    size: Dp = 24.dp,
+    monochrome: Boolean = false
 ) {
     AsyncImage(
         model = FeedKey(iconUrl),
@@ -23,6 +26,11 @@ fun FeedIcon(
         placeholder = painterResource(R.drawable.ic_rss_feed_grey),
         fallback = painterResource(id = R.drawable.ic_rss_feed_grey),
         contentDescription = name,
+        colorFilter = if (monochrome) {
+            ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+        } else {
+            null
+        },
         modifier = modifier.size(size)
     )
 }

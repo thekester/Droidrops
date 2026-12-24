@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -25,7 +24,6 @@ import com.readrops.app.timelime.components.itemWithFeed
 import com.readrops.app.util.DefaultPreview
 import com.readrops.app.util.components.FeedIcon
 import com.readrops.app.util.components.IconText
-import com.readrops.app.util.extensions.displayColor
 import com.readrops.app.util.theme.MediumSpacer
 import com.readrops.app.util.theme.ReadropsTheme
 import com.readrops.app.util.theme.ShortSpacer
@@ -39,11 +37,12 @@ fun SimpleTitle(
     itemWithFeed: ItemWithFeed,
     titleColor: Color,
     onBackgroundColor: Color,
+    accentColor: Color,
+    monochrome: Boolean = false,
     bottomPadding: Boolean,
 ) {
     val item = itemWithFeed.item
     val spacing = MaterialTheme.spacing.mediumSpacing
-    val accentColor = itemWithFeed.displayColor(MaterialTheme.colorScheme.background.toArgb())
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -60,6 +59,7 @@ fun SimpleTitle(
             iconUrl = itemWithFeed.feedIconUrl,
             name = itemWithFeed.feedName,
             size = 48.dp,
+            monochrome = monochrome,
             modifier = Modifier.clip(CircleShape)
         )
 
@@ -90,7 +90,7 @@ fun SimpleTitle(
                 text = itemWithFeed.item.author!!,
                 style = MaterialTheme.typography.labelMedium,
                 color = onBackgroundColor,
-                tint = itemWithFeed.displayColor(MaterialTheme.colorScheme.background.toArgb())
+                tint = accentColor
             )
         }
 
@@ -159,6 +159,7 @@ private fun SimpleTitlePreview() {
             itemWithFeed = itemWithFeed,
             titleColor = MaterialTheme.colorScheme.primary,
             onBackgroundColor = MaterialTheme.colorScheme.onBackground,
+            accentColor = MaterialTheme.colorScheme.primary,
             bottomPadding = true
         )
     }

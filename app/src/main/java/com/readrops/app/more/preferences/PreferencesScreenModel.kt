@@ -57,6 +57,8 @@ class PreferencesScreenModel(
                     twoPaneReader.flow,
                     homeScreenWidgetEnabled.flow,
                     minifluxInitialSyncBatchSize.flow,
+                    monochromeArticleReader.flow,
+                    useFeedColorsInArticleReader.flow,
                 )
 
                 combine(
@@ -88,6 +90,8 @@ class PreferencesScreenModel(
                         twoPaneReader = (list[22] as Boolean) to twoPaneReader,
                         homeScreenWidgetEnabled = (list[23] as Boolean) to homeScreenWidgetEnabled,
                         minifluxInitialSyncBatchSize = (list[24] as Int) to minifluxInitialSyncBatchSize,
+                        monochromeArticleReader = (list[25] as Boolean) to monochromeArticleReader,
+                        useFeedColorsInArticleReader = (list[26] as Boolean) to useFeedColorsInArticleReader,
                         exampleItem = ItemWithFeed(
                             item = Item(
                                 title = context.getString(R.string.example_item_title),
@@ -152,6 +156,8 @@ sealed class PreferencesScreenState {
         val twoPaneReader: PreferenceState<Boolean>,
         val homeScreenWidgetEnabled: PreferenceState<Boolean>,
         val minifluxInitialSyncBatchSize: PreferenceState<Int>,
+        val monochromeArticleReader: PreferenceState<Boolean>,
+        val useFeedColorsInArticleReader: PreferenceState<Boolean>,
         val useCustomShareIntentTpl: PreferenceState<Boolean>,
         val customShareIntentTpl: PreferenceState<String>,
         val swipeToLeft: PreferenceState<String>,
