@@ -305,7 +305,7 @@ class LocalRSSRepositoryTest : KoinTest {
         val article = database.itemDao()
             .selectItemById(ItemSelectionQueryBuilder.buildQuery(itemId, separateState = false))
             .first()
-        assertEquals(100_001, article.item.content!!.length)
+        assertEquals(100_001, requireNotNull(article).item.content!!.length)
 
         val timelinePage = database.itemDao()
             .selectAll(ItemsQueryBuilder.buildItemsQuery(QueryFilters(accountId = account.id), false))

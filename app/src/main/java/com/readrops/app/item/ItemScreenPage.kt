@@ -95,7 +95,8 @@ fun ItemScreenPage(
     var isScrollable by remember { mutableStateOf(true) }
     val fullContentHtml = fullContent.shownHtml
     var displayedRenderKey by remember { mutableStateOf<ArticleRenderKey?>(null) }
-    var showArticle by remember(item.id) { mutableStateOf(false) }
+    // An eInk reader must never depend on an invisible WebView drawing its first frame.
+    var showArticle by remember(item.id, monochromeReader) { mutableStateOf(monochromeReader) }
     var showProgress by remember(item.id) { mutableStateOf(false) }
     LaunchedEffect(item.id, showArticle) {
         if (!showArticle) {

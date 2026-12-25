@@ -11,7 +11,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,14 +23,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -38,14 +36,10 @@ import com.readrops.app.util.KeyboardShortcutHandler
 import com.readrops.app.util.Shortcut
 import com.readrops.app.util.components.AndroidScreen
 import com.readrops.app.util.components.CenteredProgressIndicator
-import com.readrops.app.util.components.Placeholder
-import com.readrops.app.util.extensions.isError
-import com.readrops.app.util.extensions.isLoading
-import com.readrops.app.util.extensions.isNotEmpty
+import com.readrops.app.util.components.CenteredColumn
 import com.readrops.app.util.extensions.openInCustomTab
 import com.readrops.app.util.extensions.openUrl
 import com.readrops.db.filters.QueryFilters
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import org.koin.core.parameter.parametersOf
 
@@ -75,7 +69,7 @@ class ItemScreen(
         val screenModel =
             koinScreenModel<ItemScreenModel>(parameters = { parametersOf(itemId, itemIndex, queryFilters) })
         val state by screenModel.state.collectAsStateWithLifecycle()
-        val items = screenModel.itemState.collectAsLazyPagingItems()
+        val pages = state.pages
 
         val snackbarHostState = remember { SnackbarHostState() }
         val coroutineScope = rememberCoroutineScope()
@@ -173,133 +167,130 @@ class ItemScreen(
 
         KeyboardShortcutFocusAnchor()
 
-        when {
-            items.isLoading() -> {
-                CenteredProgressIndicator()
+        LaunchedEffect(state.saveFailed) {
+            if (state.saveFailed) {
+                snackbarHostState.showSnackbar(context.getString(R.string.error_occured))
+                screenModel.consumeSaveError()
             }
+        }
 
-            items.isError() -> {
-                Placeholder(
-                    text = stringResource(R.string.error_occured),
-                    painter = painterResource(id = R.drawable.ic_error)
-                )
-            }
+        if (state.openFailed) {
+            ReaderUnavailable(close)
+            return
+        }
+        if (pages == null || !state.displayReady) {
+            CenteredProgressIndicator()
+            return
+        }
 
-            else -> {
-                val pagerState = rememberPagerState(
-                    initialPage = state.initialPage.coerceAtLeast(0),
-                    pageCount = { items.itemCount }
-                )
+        val pagerState = rememberPagerState(
+            initialPage = pages.initialPage,
+            pageCount = { pages.ids.size }
+        )
+        HorizontalPager(
+            state = pagerState,
+            userScrollEnabled = state.swipeBetweenArticles,
+            beyondViewportPageCount = if (state.monochromeArticleReader) 0 else 1,
+            key = { pages.ids[it] }
+        ) { page ->
+            val id = pages.ids[page]
+            val article by remember(screenModel, id) { screenModel.article(id) }
+                .collectAsStateWithLifecycle(initialValue = ReaderArticle.Loading)
 
-                LaunchedEffect(pagerState.currentPage) {
-                    snapshotFlow { pagerState.currentPage }
-                        .distinctUntilChanged { old, new -> old == new }
-                        .collect { pageIndex ->
-                            // Paging can temporarily publish an empty snapshot when a state
-                            // change invalidates the source (for example, toggling a favorite).
-                            // Read from one immutable snapshot so a stale pager page cannot race
-                            // the updated itemCount and throw IndexOutOfBoundsException.
-                            items.itemSnapshotList.getOrNull(pageIndex)?.let {
-                                screenModel.setItemRead(it)
-                            }
-                        }
-                }
-
-                KeyboardShortcutHandler { shortcut ->
-                    val page = pagerState.currentPage
-                    val itemWithFeed = items.itemSnapshotList.getOrNull(page)
-                        ?: return@KeyboardShortcutHandler false
+            when (val current = article) {
+                ReaderArticle.Loading -> CenteredProgressIndicator()
+                ReaderArticle.Unavailable -> ReaderUnavailable(close)
+                is ReaderArticle.Loaded -> {
+                    val itemWithFeed = current.row
                     val item = itemWithFeed.item
+                    val settled = page == pagerState.settledPage
+                    LaunchedEffect(id, settled) {
+                        if (settled) screenModel.onArticleSettled(itemWithFeed)
+                    }
 
-                    when (shortcut) {
-                        // in the side pane there is a single article: the timeline moves instead
-                        Shortcut.NEXT_ARTICLE -> (page + 1 < pagerState.pageCount).also { canMove ->
-                            if (canMove) coroutineScope.launch { pagerState.animateScrollToPage(page + 1) }
-                        }
+                    KeyboardShortcutHandler(enabled = page == pagerState.currentPage) { shortcut ->
+                        when (shortcut) {
+                            // in the side pane there is a single article: the timeline moves instead
+                            Shortcut.NEXT_ARTICLE -> (page + 1 < pagerState.pageCount).also { canMove ->
+                                if (canMove) coroutineScope.launch { pagerState.animateScrollToPage(page + 1) }
+                            }
 
-                        Shortcut.PREVIOUS_ARTICLE -> (page > 0).also { canMove ->
-                            if (canMove) coroutineScope.launch { pagerState.animateScrollToPage(page - 1) }
-                        }
+                            Shortcut.PREVIOUS_ARTICLE -> (page > 0).also { canMove ->
+                                if (canMove) coroutineScope.launch { pagerState.animateScrollToPage(page - 1) }
+                            }
 
-                        Shortcut.TOGGLE_READ -> true.also { screenModel.setItemReadState(item) }
-                        Shortcut.TOGGLE_STAR -> true.also { screenModel.setItemStarState(item) }
-                        Shortcut.FULL_ARTICLE -> (item.link != null).also { hasLink ->
-                            if (hasLink) screenModel.toggleFullContent(item, context)
-                        }
+                            Shortcut.TOGGLE_READ -> true.also { screenModel.setItemReadState(item, !itemWithFeed.isRead) }
+                            Shortcut.TOGGLE_STAR -> true.also { screenModel.setItemStarState(item, !itemWithFeed.isStarred) }
+                            Shortcut.FULL_ARTICLE -> (item.link != null).also { hasLink ->
+                                if (hasLink) screenModel.toggleFullContent(item, context)
+                            }
 
-                        Shortcut.OPEN_IN_BROWSER -> (item.link != null).also { hasLink ->
-                            if (hasLink) {
-                                if (state.openInExternalBrowser) {
-                                    context.openUrl(item.link!!)
-                                } else {
-                                    context.openInCustomTab(item.link!!, state.theme, linkAccentColor)
+                            Shortcut.OPEN_IN_BROWSER -> (item.link != null).also { hasLink ->
+                                if (hasLink) {
+                                    if (state.openInExternalBrowser) {
+                                        context.openUrl(item.link!!)
+                                    } else {
+                                        context.openInCustomTab(item.link!!, state.theme, linkAccentColor)
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                HorizontalPager(
-                    state = pagerState,
-                    userScrollEnabled = state.swipeBetweenArticles,
-                    beyondViewportPageCount = 2,
-                    key = items.itemKey { it.item.id }
-                ) { page ->
-                    // The pager may still compose its current page while Paging replaces the
-                    // snapshot after a read/favorite state change. Avoid indexing a newer,
-                    // temporarily empty snapshot with that stale page number.
-                    val itemWithFeed = items.itemSnapshotList.getOrNull(page)
-
-                    if (itemWithFeed != null) {
-                        val accentColor = if (itemWithFeed.color != 0) {
-                            Color(itemWithFeed.color)
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        }
-
-                        val item = itemWithFeed.item
-
-                        val alwaysFullContent = itemWithFeed.feedId in state.fullContentFeedIds
-                        LaunchedEffect(item.id, alwaysFullContent) {
-                            if (alwaysFullContent) screenModel.loadFullContentAutomatically(item, context)
-                        }
-
-                        ItemScreenPage(
-                            itemWithFeed = itemWithFeed,
-                            snackbarHostState = snackbarHostState,
-                            onOpenUrl = { url ->
-                                if (state.openInExternalBrowser) {
-                                    context.openUrl(url)
-                                } else {
-                                    context.openInCustomTab(url, state.theme, accentColor)
-                                }
-                            },
-                            openVideosInYoutube = state.openVideosInYoutube,
-                            articleFontSize = state.articleFontSize,
-                            monochromeReader = state.monochromeArticleReader,
-                            useFeedColors = state.useFeedColorsInArticleReader,
-                            onShareItem = { screenModel.shareItem(itemWithFeed, context) },
-                            onShareSelectedText = { selectedText ->
-                                com.readrops.app.util.Utils.shareSelectionWithReference(
-                                    selectedText,
-                                    itemWithFeed,
-                                    context
-                                )
-                            },
-                            onSetReadState = { screenModel.setItemReadState(item) },
-                            onSetStarState = { screenModel.setItemStarState(item) },
-                            fullContent = state.fullContents[item.id],
-                            onToggleFullContent = { screenModel.toggleFullContent(item, context) },
-                            onOpenImageViewer = { imageUrls, selectedUrl ->
-                                imageViewerRequest = imageUrls to selectedUrl
-                            },
-                            onOpenImageDialog = { screenModel.openImageDialog(it) },
-                            onOpenLinkDialog = { linkDialogUrl = it },
-                            onPop = close,
-                        )
+                    val accentColor = if (itemWithFeed.color != 0) {
+                        Color(itemWithFeed.color)
+                    } else {
+                        MaterialTheme.colorScheme.primary
                     }
+
+                    val alwaysFullContent = itemWithFeed.feedId in state.fullContentFeedIds
+                    LaunchedEffect(item.id, settled, alwaysFullContent) {
+                        if (settled && alwaysFullContent) screenModel.loadFullContentAutomatically(item, context)
+                    }
+
+                    ItemScreenPage(
+                        itemWithFeed = itemWithFeed,
+                        snackbarHostState = snackbarHostState,
+                        onOpenUrl = { url ->
+                            if (state.openInExternalBrowser) {
+                                context.openUrl(url)
+                            } else {
+                                context.openInCustomTab(url, state.theme, accentColor)
+                            }
+                        },
+                        openVideosInYoutube = state.openVideosInYoutube,
+                        articleFontSize = state.articleFontSize,
+                        monochromeReader = state.monochromeArticleReader,
+                        useFeedColors = state.useFeedColorsInArticleReader,
+                        onShareItem = { screenModel.shareItem(itemWithFeed, context) },
+                        onShareSelectedText = { selectedText ->
+                            com.readrops.app.util.Utils.shareSelectionWithReference(
+                                selectedText,
+                                itemWithFeed,
+                                context
+                            )
+                        },
+                        onSetReadState = { screenModel.setItemReadState(item, it) },
+                        onSetStarState = { screenModel.setItemStarState(item, it) },
+                        fullContent = state.fullContents[item.id],
+                        onToggleFullContent = { screenModel.toggleFullContent(item, context) },
+                        onOpenImageViewer = { imageUrls, selectedUrl ->
+                            imageViewerRequest = imageUrls to selectedUrl
+                        },
+                        onOpenImageDialog = { screenModel.openImageDialog(it) },
+                        onOpenLinkDialog = { linkDialogUrl = it },
+                        onPop = close,
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ReaderUnavailable(onBack: () -> Unit) {
+    CenteredColumn {
+        Text(stringResource(R.string.no_article))
+        Button(onClick = onBack) { Text(stringResource(R.string.back)) }
     }
 }

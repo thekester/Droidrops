@@ -8,14 +8,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.Stable
 import androidx.core.content.FileProvider
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.PagingSource
-import androidx.paging.cachedIn
-import androidx.paging.map
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import coil3.imageLoader
@@ -25,8 +17,6 @@ import coil3.toBitmap
 import com.readrops.app.R
 import com.readrops.app.item.fullcontent.FullArticleFetcher
 import com.readrops.app.repositories.BaseRepository
-import com.readrops.app.util.PAGING_PAGE_SIZE
-import com.readrops.app.util.PAGING_PREFETCH_DISTANCE
 import com.readrops.app.util.Preferences
 import com.readrops.app.util.Utils
 import com.readrops.app.util.diagnostics.DiagnosticLog
@@ -34,27 +24,25 @@ import com.readrops.db.Database
 import com.readrops.db.entities.Item
 import com.readrops.db.entities.account.Account
 import com.readrops.db.entities.account.AccountType
-import com.readrops.db.filters.MainFilter
 import com.readrops.db.filters.QueryFilters
 import com.readrops.db.pojo.ItemWithFeed
 import com.readrops.db.queries.ItemSelectionQueryBuilder
 import com.readrops.db.queries.ItemsQueryBuilder
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
@@ -71,10 +59,9 @@ class ItemScreenModel(
     private val fullArticleFetcher: FullArticleFetcher = FullArticleFetcher()
 ) : StateScreenModel<ItemState>(ItemState()), KoinComponent {
 
-    //TODO Is <lateinit var> really the best solution?
     private lateinit var account: Account
     private lateinit var repository: BaseRepository
-    private lateinit var pagingSource: PagingSource<Int, ItemWithFeed>
+    private val visitedItems = mutableSetOf<Int>()
 
     private val useCustomShareIntentTpl = preferences.useCustomShareIntentTpl.flow.stateIn(
         screenModelScope, SharingStarted.Eagerly, false
@@ -83,57 +70,36 @@ class ItemScreenModel(
         screenModelScope, SharingStarted.Eagerly, ""
     )
 
-    private val useStateChanges = itemIndex > -1 && (queryFilters.mainFilter != MainFilter.ALL
-            || !queryFilters.showReadItems)
-
-    private val activeItemFlow = MutableStateFlow<Flow<PagingData<ItemWithFeed>>>(
-        flowOf(
-            PagingData.empty(
-                sourceLoadStates = LoadStates(
-                    refresh = LoadState.Loading,
-                    prepend = LoadState.Loading,
-                    append = LoadState.Loading
-                )
-            )
-        )
-    )
-
-    // Keep one stable Flow for Compose to collect while switching from the initial placeholder
-    // to the account-backed pager once the current account has been loaded.
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val itemState: Flow<PagingData<ItemWithFeed>> = activeItemFlow.flatMapLatest { it }
-
     init {
         screenModelScope.launch(dispatcher) {
-            database.accountDao().selectCurrentAccount()
-                .collect { account ->
-                    this@ItemScreenModel.account = account!!
-
-                    // With Fever, we notify directly the server about state changes
-                    // so we need account credentials
-                    if (account.type == AccountType.FEVER) {
-                        get<SharedPreferences>().apply {
-                            account.login = getString(account.loginKey, null)
-                            account.password = getString(account.passwordKey, null)
-                        }
-                    }
-
-                    repository = get { parametersOf(account) }
-
-                    if (itemIndex > -1) {
-                        val currentItemIndex = findCurrentItemIndex(account.config.useSeparateState)
-                        mutableState.update { it.copy(initialPage = currentItemIndex) }
-                        activeItemFlow.value = buildPager(currentItemIndex)
-                    } else {
-                        val query = ItemSelectionQueryBuilder.buildQuery(
-                            itemId = itemId,
-                            separateState = account.config.useSeparateState
-                        )
-
-                        activeItemFlow.value = database.itemDao().selectItemById(query)
-                            .map { itemWithFeed -> PagingData.from(listOf(itemWithFeed)) }
+            try {
+                account = requireNotNull(database.accountDao().selectCurrentAccount().first())
+                if (account.type == AccountType.FEVER) {
+                    get<SharedPreferences>().apply {
+                        account.login = getString(account.loginKey, null)
+                        account.password = getString(account.passwordKey, null)
                     }
                 }
+                repository = get { parametersOf(account) }
+
+                // Pin the order for this reader session. Marking an article read can remove
+                // it from an unread query, but must never remove the page being displayed.
+                val ids = if (itemIndex < 0) emptyList() else {
+                    val filters = queryFilters.copy(
+                        recentlyReadItemIds = (queryFilters.recentlyReadItemIds + itemId).distinct()
+                    )
+                    database.itemDao().selectItemIds(
+                        ItemsQueryBuilder.buildItemIdsQuery(filters, account.config.useSeparateState)
+                    )
+                }
+                val pages = readerPages(ids, itemId)
+                mutableState.update { it.copy(pages = pages) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                get<DiagnosticLog>().warning("Reader", "Could not open article list", e)
+                mutableState.update { it.copy(openFailed = true) }
+            }
         }
 
         screenModelScope.launch(dispatcher) {
@@ -172,6 +138,7 @@ class ItemScreenModel(
                             "external_navigator" -> true
                             else -> false
                         },
+                        displayReady = true,
                         theme = displayPreferences.theme,
                         openVideosInYoutube = displayPreferences.openVideosInYoutube,
                         swipeBetweenArticles = displayPreferences.swipeBetweenArticles,
@@ -181,17 +148,6 @@ class ItemScreenModel(
                     )
                 }
             }
-        }
-    }
-
-    private fun createPagingSource(): PagingSource<Int, ItemWithFeed> {
-        val query = ItemsQueryBuilder.buildItemsQuery(
-            queryFilters = queryFilters,
-            separateState = account.config.useSeparateState
-        )
-
-        return database.itemDao().selectAll(query).apply {
-            pagingSource = this
         }
     }
 
@@ -205,134 +161,54 @@ class ItemScreenModel(
         val useFeedColorsInArticleReader: Boolean
     )
 
-    private suspend fun findCurrentItemIndex(separateState: Boolean): Int {
-        // The selected item can move when a sync inserts newer articles while the app is in the
-        // background. Include it in the unread session filter, then resolve its current position
-        // from IDs only so large article bodies are never read just to find the pager anchor.
-        val anchoredFilters = queryFilters.copy(
-            recentlyReadItemIds = (queryFilters.recentlyReadItemIds + itemId).distinct()
-        )
-        val ids = database.itemDao().selectItemIds(
-            ItemsQueryBuilder.buildItemIdsQuery(anchoredFilters, separateState)
-        )
-        return ids.indexOf(itemId).takeIf { it >= 0 } ?: itemIndex
-    }
-
-    private fun buildPager(initialIndex: Int): Flow<PagingData<ItemWithFeed>> {
-        val anchor = itemPagerAnchor(initialIndex)
-
-        return Pager(
-            config = PagingConfig(
-                initialLoadSize = PAGING_PAGE_SIZE,
-                pageSize = PAGING_PAGE_SIZE,
-                prefetchDistance = PAGING_PREFETCH_DISTANCE
-            ),
-            initialKey = anchor.initialKey,
-            pagingSourceFactory = { createPagingSource() }
-        )
-            .flow
-            .map {
-                it.map { itemWithFeed ->
-                    itemWithFeed.item.tags = database.tagDao().selectAllByItem(itemWithFeed.item.id)
-
-                    val stateChange = state.value.stateChanges
-                        .firstOrNull { stateChange -> stateChange.itemId == itemWithFeed.item.id }
-
-                    if (stateChange != null) {
-                        itemWithFeed.copy(
-                            isRead = if (stateChange.readChange) {
-                                !itemWithFeed.isRead
-                            } else {
-                                itemWithFeed.isRead
-                            },
-                            isStarred = if (stateChange.starChange) {
-                                !itemWithFeed.isStarred
-                            } else {
-                                itemWithFeed.isStarred
-                            },
-                        )
-                    } else {
-                        itemWithFeed
-                    }
+    // Only composed pages observe their article. A read/star change updates the toolbar
+    // without replacing the pager or clearing a previously loaded WebView.
+    fun article(id: Int): Flow<ReaderArticle> {
+        val query = ItemSelectionQueryBuilder.buildQuery(id, account.config.useSeparateState)
+        return database.itemDao().selectItemById(query)
+            .distinctUntilChanged()
+            .map { row ->
+                if (row == null) ReaderArticle.Unavailable else {
+                    row.item.tags = database.tagDao().selectAllByItem(id)
+                    ReaderArticle.Loaded(row)
                 }
             }
-            .cachedIn(screenModelScope)
+            .catch { error ->
+                get<DiagnosticLog>().warning("Reader", "Could not load article", error)
+                emit(ReaderArticle.Unavailable)
+            }
     }
 
-    // TODO this must be tested one way or another
-    private fun updateStateChange(item: Item, readChange: Boolean) {
-        val stateChange = state.value.stateChanges.firstOrNull { it.itemId == item.id }
+    fun onArticleSettled(row: ItemWithFeed) {
+        // Respect a manual mark-unread even when the page is composed again.
+        if (visitedItems.add(row.item.id) && !row.isRead) setItemReadState(row.item, true)
+    }
 
-        if (stateChange != null) {
-            val newStateChange = if (readChange) {
-                stateChange.copy(readChange = !stateChange.readChange)
-            } else {
-                stateChange.copy(starChange = !stateChange.starChange)
-            }
+    fun setItemReadState(item: Item, read: Boolean) = saveState {
+        repository.setItemReadState(item.copy(isRead = read))
+    }
 
-            if (!newStateChange.readChange && !newStateChange.starChange) {
-                mutableState.update {
-                    it.copy(stateChanges = it.stateChanges.filterNot { stateChange -> stateChange.itemId == item.id })
+    fun setItemStarState(item: Item, starred: Boolean) = saveState {
+        repository.setItemStarState(item.copy(isStarred = starred))
+    }
+
+    private fun saveState(write: suspend () -> Unit) {
+        screenModelScope.launch {
+            // Finish this single write even if Back immediately disposes the reader.
+            withContext(dispatcher + NonCancellable) {
+                try {
+                    write()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    get<DiagnosticLog>().warning("Reader", "Could not save article state", e)
+                    mutableState.update { it.copy(saveFailed = true) }
                 }
-            } else {
-                mutableState.update {
-                    it.copy(stateChanges = it.stateChanges.map { mapStateChange ->
-                        if (mapStateChange.itemId == item.id) {
-                            newStateChange
-                        } else {
-                            mapStateChange
-                        }
-                    })
-                }
-            }
-        } else {
-            mutableState.update {
-                it.copy(
-                    stateChanges = it.stateChanges + if (readChange) {
-                        StateChange(
-                            item = item,
-                            readChange = true
-                        )
-                    } else {
-                        StateChange(
-                            item = item,
-                            starChange = true
-                        )
-                    }
-                )
             }
         }
     }
 
-    fun setItemRead(itemWithFeed: ItemWithFeed) {
-        val item = itemWithFeed.item
-
-        if (!itemWithFeed.isRead && !state.value.stateChanges.any { it.item.id == item.id }) {
-            setItemReadState(item)
-        }
-    }
-
-    fun setItemReadState(item: Item) {
-        if (useStateChanges) {
-            updateStateChange(item, readChange = true)
-            pagingSource.invalidate()
-        } else {
-            screenModelScope.launch(dispatcher) {
-                repository.setItemReadState(item.apply { isRead = !isRead })
-            }
-        }
-    }
-
-    fun setItemStarState(item: Item) {
-        if (useStateChanges) {
-            updateStateChange(item, readChange = false)
-            pagingSource.invalidate()
-        } else {
-            screenModelScope.launch(dispatcher) {
-                repository.setItemStarState(item.apply { isStarred = !isStarred })
-            }
-        }
-    }
+    fun consumeSaveError() = mutableState.update { it.copy(saveFailed = false) }
 
     /**
      * Shows the full web article instead of the feed entry, or back. The extracted page is
@@ -483,38 +359,12 @@ class ItemScreenModel(
         itemWithFeed, context, useCustomShareIntentTpl.value, customShareIntentTpl.value
     )
 
-    @OptIn(DelicateCoroutinesApi::class)
-    override fun onDispose() {
-        // Use GlobalScope instead of NonCancellable
-        // It seems that NonCancellable is not is sufficiently non cancellable
-        // I ran multiple times into very frustrating situations where items were not set read
-        // The risk of leak here is mitigated by the fact that only one shot operations are performed
-        // If the coroutine is cancelled for whatever reason, only items state will be lost, which is not a big deal
-        // and should happen very rarely
-        GlobalScope.launch(dispatcher) {
-            // a read change records a toggle, not a direction: an item that was already read
-            // has been switched to unread and must not be pushed through setItemsRead
-            val (becameRead, becameUnread) = state.value.stateChanges
-                .filter { it.readChange }
-                .map { it.item }
-                .partition { !it.isRead }
+}
 
-            if (becameRead.isNotEmpty()) {
-                repository.setItemsRead(becameRead)
-            }
-
-            becameUnread.forEach { repository.setItemReadState(it.apply { isRead = false }) }
-
-            state.value.stateChanges
-                .filter { it.starChange }
-                .forEach {
-                    repository.setItemStarState(it.item.apply {
-                        isStarred = !isStarred
-                    })
-                }
-
-        }
-    }
+sealed interface ReaderArticle {
+    data object Loading : ReaderArticle
+    data object Unavailable : ReaderArticle
+    data class Loaded(val row: ItemWithFeed) : ReaderArticle
 }
 
 @Stable
@@ -529,8 +379,10 @@ data class ItemState(
     val useFeedColorsInArticleReader: Boolean = true,
     val swipeBetweenArticles: Boolean = true,
     val error: String? = null,
-    val initialPage: Int = 0,
-    val stateChanges: List<StateChange> = listOf(),
+    val displayReady: Boolean = false,
+    val pages: ReaderPages? = null,
+    val openFailed: Boolean = false,
+    val saveFailed: Boolean = false,
     val fullContents: Map<Int, FullContentState> = mapOf(),
     val fullContentFeedIds: Set<Int> = emptySet()
 )
@@ -544,14 +396,3 @@ sealed interface FullContentState {
 /** The HTML that replaces the feed entry in the reader, when the full article is shown. */
 val FullContentState?.shownHtml: String?
     get() = (this as? FullContentState.Loaded)?.takeIf { it.isShown }?.html
-
-@Stable
-data class StateChange(
-    val item: Item,
-    val starChange: Boolean = false,
-    val readChange: Boolean = false
-) {
-
-    val itemId: Int
-        get() = item.id
-}

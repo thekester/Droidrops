@@ -54,7 +54,7 @@ interface ItemDao : BaseDao<Item> {
     suspend fun selectItemIds(query: SupportSQLiteQuery): List<Int>
 
     @RawQuery(observedEntities = [Item::class, ItemState::class])
-    fun selectItemById(query: SupportSQLiteQuery): Flow<ItemWithFeed>
+    fun selectItemById(query: SupportSQLiteQuery): Flow<ItemWithFeed?>
 
     @Query("Update Item Set read = :read Where id = :itemId")
     suspend fun updateReadState(itemId: Int, read: Boolean)

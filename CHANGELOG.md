@@ -1,3 +1,12 @@
+# v2.2.58
+
+## Changes
+
+- Keep the article reader on the selected item while read and favorite status changes are saved.
+- Load reader pages by article ID and preserve the session order across read filters.
+- Show eInk articles immediately without hiding the WebView while its first frame is prepared.
+- Show a clear message when an article can no longer be loaded.
+
 # v2.2.57
 
 ## Changes
