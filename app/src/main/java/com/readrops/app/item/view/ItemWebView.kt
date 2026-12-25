@@ -41,7 +41,21 @@ class ItemWebView(
     private val onShareSelectedText: (String) -> Unit,
     private val onContentLoaded: () -> Unit,
     attrs: AttributeSet? = null,
+    private val onContentReadyToDraw: () -> Unit = {},
 ) : WebView(context, attrs) {
+
+    private var documentLoaded = false
+    private var documentId = 0L
+    private var visualStateRequested = false
+    private var appearanceInDocument: ArticleAppearance? = null
+    private var articleAppearance = ArticleAppearance("#000000", "#000000", "#FFFFFF", false)
+
+    private data class ArticleAppearance(
+        val accent: String,
+        val text: String,
+        val background: String,
+        val monochrome: Boolean
+    )
 
     // Serving the bundled assets over https gives the page a real web origin.
     // A file:// origin makes embedded players refuse to start: YouTube answers
@@ -60,7 +74,12 @@ class ItemWebView(
         scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
 
         webViewClient = object : WebViewClient() {
+            override fun onPageCommitVisible(view: WebView?, url: String?) {
+                prepareFirstDraw()
+            }
+
             override fun onPageFinished(view: WebView?, url: String?) {
+                prepareFirstDraw()
                 onContentLoaded()
             }
 
@@ -176,6 +195,16 @@ class ItemWebView(
         monochromeReader: Boolean = false,
         fullContentHtml: String? = null
     ) {
+        articleAppearance = articleAppearance(
+            accentColor,
+            backgroundColor,
+            onBackgroundColor,
+            monochromeReader
+        )
+        documentLoaded = false
+        documentId++
+        visualStateRequested = false
+        appearanceInDocument = articleAppearance
         val direction = if (Locale.getDefault().layoutDirection == LAYOUT_DIRECTION_LTR) {
             "ltr"
         } else {
@@ -200,6 +229,62 @@ class ItemWebView(
             "UTF-8",
             null
         )
+    }
+
+    /** Updates reader colors without reloading the article document or resetting its scroll. */
+    fun updateArticleAppearance(
+        accentColor: Color,
+        backgroundColor: Color,
+        onBackgroundColor: Color,
+        monochromeReader: Boolean
+    ) {
+        articleAppearance = articleAppearance(
+            accentColor,
+            backgroundColor,
+            onBackgroundColor,
+            monochromeReader
+        )
+        if (documentLoaded) applyArticleAppearance()
+    }
+
+    private fun articleAppearance(
+        accentColor: Color,
+        backgroundColor: Color,
+        onBackgroundColor: Color,
+        monochromeReader: Boolean
+    ) = ArticleAppearance(
+        accent = Utils.getCssColor(accentColor.toArgb()),
+        text = Utils.getCssColor(onBackgroundColor.toArgb()),
+        background = Utils.getCssColor(backgroundColor.toArgb()),
+        monochrome = monochromeReader
+    )
+
+    private fun applyArticleAppearance() {
+        val appearance = articleAppearance
+        if (appearanceInDocument == appearance) return
+        appearanceInDocument = appearance
+        evaluateJavascript(
+            """(function() {
+                var root = document.documentElement;
+                root.style.setProperty('--article-accent-color', '${appearance.accent}');
+                root.style.setProperty('--article-text-color', '${appearance.text}');
+                root.style.setProperty('--article-background-color', '${appearance.background}');
+                if (document.body) document.body.classList.toggle('monochrome', ${appearance.monochrome});
+            })();""",
+            null
+        )
+    }
+
+    private fun prepareFirstDraw() {
+        if (documentId == 0L || visualStateRequested) return
+        visualStateRequested = true
+        documentLoaded = true
+        applyArticleAppearance()
+        postVisualStateCallback(documentId, object : VisualStateCallback() {
+            override fun onComplete(requestId: Long) {
+                if (requestId == documentId) onContentReadyToDraw()
+            }
+        })
     }
 
     /**

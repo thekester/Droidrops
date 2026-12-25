@@ -2,6 +2,7 @@ package com.readrops.app.item
 
 import android.widget.RelativeLayout
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -11,17 +12,20 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
@@ -43,6 +47,7 @@ import com.readrops.app.util.extensions.displayColor
 import com.readrops.db.pojo.ItemWithFeed
 import androidx.compose.ui.res.stringResource
 import com.readrops.app.R
+import kotlinx.coroutines.delay
 
 @Composable
 fun ItemScreenPage(
@@ -90,8 +95,20 @@ fun ItemScreenPage(
     var isScrollable by remember { mutableStateOf(true) }
     val fullContentHtml = fullContent.shownHtml
     var displayedRenderKey by remember { mutableStateOf<ArticleRenderKey?>(null) }
+    var showArticle by remember(item.id) { mutableStateOf(false) }
+    var showProgress by remember(item.id) { mutableStateOf(false) }
+    LaunchedEffect(item.id, showArticle) {
+        if (!showArticle) {
+            delay(200)
+            showProgress = true
+            // Keep the header and its actions available if the renderer stalls.
+            delay(2800)
+            showArticle = true
+        }
+    }
 
     Scaffold(
+        containerColor = backgroundColor,
         modifier = modifier.nestedScroll(nestedScrollConnection)
             .navigationBarsPadding(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -142,9 +159,10 @@ fun ItemScreenPage(
         }
     ) { paddingValues ->
         Box(
-            modifier = Modifier.padding(paddingValues)
+            modifier = Modifier.padding(paddingValues).fillMaxSize()
         ) {
             AndroidView(
+                modifier = Modifier.fillMaxSize().alpha(if (showArticle) 1f else 0f),
                 factory = { context ->
                     ItemNestedScrollView(
                         context = context,
@@ -160,7 +178,8 @@ fun ItemScreenPage(
                         },
                         onImageLongPress = { url -> onOpenImageDialog(url) },
                         onLinkLongPress = { url -> onOpenLinkDialog(url) },
-                        onShareSelectedText = onShareSelectedText
+                        onShareSelectedText = onShareSelectedText,
+                        onContentReadyToDraw = { showArticle = true }
                     ) {
                         if (item.imageLink != null) {
                             BackgroundTitle(
@@ -201,20 +220,15 @@ fun ItemScreenPage(
                         itemText = item.text,
                         itemLink = item.link,
                         websiteUrl = itemWithFeed.websiteUrl,
-                        accentColor = accentColor,
-                        backgroundColor = backgroundColor,
-                        onBackgroundColor = onBackgroundColor,
                         openVideosInYoutube = openVideosInYoutube,
                         articleFontSize = articleFontSize,
-                        monochromeReader = monochromeReader,
                         fullContentHtml = fullContentHtml
                     )
 
-                    if (displayedRenderKey != renderKey) {
-                        val relativeLayout =
-                            (nestedScrollView.children.toList().first() as RelativeLayout)
-                        val webView = relativeLayout.children.toList()[1] as ItemWebView
+                    val relativeLayout = nestedScrollView.children.toList().first() as RelativeLayout
+                    val webView = relativeLayout.children.toList()[1] as ItemWebView
 
+                    if (displayedRenderKey != renderKey) {
                         webView.loadText(
                             itemWithFeed = itemWithFeed,
                             accentColor = accentColor,
@@ -227,9 +241,30 @@ fun ItemScreenPage(
                         )
 
                         displayedRenderKey = renderKey
+                    } else {
+                        webView.updateArticleAppearance(
+                            accentColor = accentColor,
+                            backgroundColor = backgroundColor,
+                            onBackgroundColor = onBackgroundColor,
+                            monochromeReader = monochromeReader
+                        )
                     }
                 }
             )
+            if (!showArticle) {
+                IconButton(
+                    onClick = onPop,
+                    modifier = Modifier.statusBarsPadding().align(Alignment.TopStart)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
+                    )
+                }
+                if (showProgress) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+            }
         }
     }
 }
@@ -240,11 +275,7 @@ private data class ArticleRenderKey(
     val itemText: String?,
     val itemLink: String?,
     val websiteUrl: String?,
-    val accentColor: androidx.compose.ui.graphics.Color,
-    val backgroundColor: androidx.compose.ui.graphics.Color,
-    val onBackgroundColor: androidx.compose.ui.graphics.Color,
     val openVideosInYoutube: Boolean,
     val articleFontSize: String,
-    val monochromeReader: Boolean,
     val fullContentHtml: String?
 )

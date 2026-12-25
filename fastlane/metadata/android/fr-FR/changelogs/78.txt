@@ -1,0 +1,2 @@
+- Affiche le titre et le texte ensemble à l’ouverture d’un article.
+- Applique les couleurs du flux et le mode monochrome sans recharger l’article.

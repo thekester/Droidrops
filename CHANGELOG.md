@@ -1,3 +1,10 @@
+# v2.2.57
+
+## Changes
+
+- Show the article title and body together when the reader is ready to draw the text.
+- Apply feed colors and monochrome styling without reloading the article.
+
 # v2.2.56
 
 ## Changes

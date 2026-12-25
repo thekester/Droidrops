@@ -1,0 +1,2 @@
+- Show the title and text together when opening an article.
+- Apply feed colors and monochrome styling without reloading the article.

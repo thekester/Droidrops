@@ -23,6 +23,7 @@ class ItemNestedScrollView(
     onImageLongPress: (String) -> Unit,
     onLinkLongPress: (String) -> Unit,
     onShareSelectedText: (String) -> Unit,
+    onContentReadyToDraw: () -> Unit,
     composeViewContent: @Composable () -> Unit
 ) : NestedScrollView(context) {
 
@@ -80,7 +81,8 @@ class ItemNestedScrollView(
                     onImageLongPress = onImageLongPress,
                     onLinkLongPress = onLinkLongPress,
                     onShareSelectedText = onShareSelectedText,
-                    onContentLoaded = { restoreArticlePosition() }
+                    onContentLoaded = { restoreArticlePosition() },
+                    onContentReadyToDraw = onContentReadyToDraw
                 ).apply {
                     id = 2
                     ViewCompat.setNestedScrollingEnabled(this, true)
